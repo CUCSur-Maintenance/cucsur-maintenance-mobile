@@ -1,9 +1,74 @@
-:root {
-  --font-display:
-    Spline Sans, Inter, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji,
-    Segoe UI Symbol, Noto Color Emoji;
-  --font-mono:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
-  --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
-  --font-serif: Georgia, 'Times New Roman', serif;
+@import 'tailwindcss';
+@import 'uniwind';
+
+@theme {
+	--font-sans: Inter-Regular;
+	--font-sans-medium: Inter-Medium;
+	--font-sans-semibold: Inter-SemiBold;
+	--font-sans-bold: Inter-Bold;
+	--font-display: Poppins-Regular;
+	--font-display-medium: Poppins-Medium;
+	--font-display-semibold: Poppins-SemiBold;
+	--font-display-bold: Poppins-Bold;
+
+	/* Colors */
+	--color-primary: var(--color-blue-500);
+	--color-secondary: #ff9f1c;
+	--color-brutalist-green: #55db9c;
+	--color-brutalist-red: #ff6b6b;
+	--color-brutalist-yellow: #ffde59;
+	--color-brutalist-teal: #2dd4bf;
+	--color-brutalist-purple: #545aff;
+	--color-brutalist-cyan: #00e0c6;
+	--color-brutalist-orange: #ff9f1c;
+	--color-brutalist-pink: #ff6b9d;
+	--color-muted-shadow: var(--color-zinc-600);
+	--color-surface: var(--color-white);
+}
+
+@layer theme {
+	:root {
+		@variant light {
+			/* Colors */
+			--color-background: var(--color-white);
+			--color-screen: var(--color-zinc-100);
+			--color-background-focused: #eff6ff;
+			--color-headers: var(--color-white);
+			/* --color-surface: var(--color-white); */
+			--color-foreground: var(--color-black);
+			--color-muted-foreground: var(--color-zinc-600);
+			--color-dot: rgba(0, 0, 0, 0.35);
+
+			/* Border */
+			--color-muted-border: var(--color-zinc-400);
+
+			/* Shadow */
+			--color-shadow: var(--color-black);
+		}
+
+		@variant dark {
+			/* Colors */
+			--color-background: var(--color-zinc-900);
+			--color-screen: var(--color-zinc-900);
+			--color-background-focused: #27272a;
+			--color-headers: var(--color-zinc-950);
+			/* --color-surface: var(--color-zinc-950); */
+			--color-foreground: var(--color-white);
+			--color-muted-foreground: var(--color-zinc-300);
+			--color-dot: rgba(255, 255, 255, 0.15);
+
+			/* Border */
+			--color-muted-border: var(--color-zinc-500);
+
+			/* Shadow */
+			--color-shadow: var(--color-zinc-300);
+		}
+	}
+}
+
+.screen {
+	@apply bg-screen flex-1;
+}
+.screen-content {
+	@apply grow gap-4 p-4;
 }

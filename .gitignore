@@ -41,3 +41,7 @@ example
 # generated native folders
 /ios
 /android
+
+# Agents
+.agents/
+skills-lock.json
