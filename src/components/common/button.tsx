@@ -45,7 +45,7 @@ const VARIANT_BG_CLASS: Record<ButtonVariant, string> = {
 // Color de texto por variante
 const VARIANT_TEXT_CLASS: Record<ButtonVariant, string> = {
 	primary: 'text-white',
-	secondary: 'text-foreground',
+	secondary: 'text-white',
 	alert: 'text-zinc-950',
 	danger: 'text-white',
 	success: 'text-foreground',

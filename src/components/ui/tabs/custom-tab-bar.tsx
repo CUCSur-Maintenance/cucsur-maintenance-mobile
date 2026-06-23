@@ -42,7 +42,8 @@ export function CustomTabBar({
 					route.name.startsWith('+') ||
 					route.name.startsWith('_') ||
 					(options as any).href === null ||
-					(options.tabBarButton && options.tabBarButton({} as any) === null)
+					(options.tabBarButton &&
+						options.tabBarButton({} as any) === null)
 				) {
 					return null;
 				}

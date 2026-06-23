@@ -22,6 +22,30 @@ export default function Index() {
 				{/*uppercase convierte el texto a mayusculas*/}
 				<Button.Text className="uppercase">Tomar Foto</Button.Text>
 			</Button>
+
+			<Button
+				variant="secondary"
+				className="self-start" // mueve el botón a la izquierda
+				onPress={() => {}}
+			>
+				<Button.Icon>
+					<Ionicons name="camera" size={20} color="white" />
+				</Button.Icon>
+				{/*uppercase convierte el texto a mayusculas*/}
+				<Button.Text className="uppercase">Tomar Foto</Button.Text>
+			</Button>
+
+			<Button
+				variant="danger"
+				className="self-start" // mueve el botón a la izquierda
+				onPress={() => {}}
+			>
+				<Button.Icon>
+					<Ionicons name="camera" size={20} color="white" />
+				</Button.Icon>
+				{/*uppercase convierte el texto a mayusculas*/}
+				<Button.Text className="uppercase">Tomar Foto</Button.Text>
+			</Button>
 		</View>
 	);
 }
