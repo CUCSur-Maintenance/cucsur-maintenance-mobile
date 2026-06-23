@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 
 export default function About() {
 	return (
-		<View className="p-4">
+		<View className="flex-1 p-4">
 			<Text>About</Text>
 
 			<Link

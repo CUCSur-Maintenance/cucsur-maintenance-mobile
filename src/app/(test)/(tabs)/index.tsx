@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 export default function Index() {
 	return (
-		<View className="gap-4 p-4">
+		<View className="flex-1 gap-4 p-4">
 			<Text className="font-super text-3xl text-zinc-800">Hola</Text>
 
 			<Text className="font-sans-medium text-base text-zinc-800">
