@@ -1,9 +1,9 @@
 import { Text, View } from 'react-native';
 
-export default function Index() {
+export default function Notifications() {
 	return (
 		<View className="p-4">
-			<Text>Inicio</Text>
+			<Text>Notificaciones</Text>
 		</View>
 	);
 }

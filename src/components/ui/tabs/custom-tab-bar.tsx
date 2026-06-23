@@ -10,6 +10,13 @@ export function CustomTabBar({
 }: BottomTabBarProps) {
 	const insets = useSafeAreaInsets();
 
+	// Hide tab bar if screen options specify display: 'none'
+	const currentRoute = state.routes[state.index];
+	const currentOptions = descriptors[currentRoute.key].options;
+	if ((currentOptions.tabBarStyle as any)?.display === 'none') {
+		return null;
+	}
+
 	return (
 		<View
 			className="flex-row bg-white px-4 shadow-[0_-4px_10px_rgba(0,0,0,0.05)] dark:border-white dark:bg-zinc-900"
@@ -30,8 +37,13 @@ export function CustomTabBar({
 							? options.title
 							: route.name;
 
-				// Skip rendering internal/hidden routes
-				if (route.name.startsWith('+') || route.name.startsWith('_')) {
+				// Skip rendering internal/hidden routes or those explicitly hidden
+				if (
+					route.name.startsWith('+') ||
+					route.name.startsWith('_') ||
+					(options as any).href === null ||
+					(options.tabBarButton && options.tabBarButton({} as any) === null)
+				) {
 					return null;
 				}
 

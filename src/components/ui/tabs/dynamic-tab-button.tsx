@@ -34,7 +34,11 @@ const ANIM_CONFIG = {
 export interface DynamicTabButtonProps {
 	icon:
 		| keyof typeof Ionicons.glyphMap
-		| ((props: { focused: boolean; color: string; size: number }) => React.ReactNode);
+		| ((props: {
+				focused: boolean;
+				color: string;
+				size: number;
+		  }) => React.ReactNode);
 	label: string;
 	path?: string;
 	onPress?: (e: GestureResponderEvent) => void;
@@ -111,7 +115,7 @@ const InactiveTabButton = memo(
 					accessibilityLabel={label}
 					accessibilityState={{ selected: false }}
 					style={animatedStyle}
-					className="mt-auto items-center justify-end pb-1"
+					className="mt-auto items-center justify-end px-2 pb-1"
 				>
 					{renderIcon()}
 					<Text

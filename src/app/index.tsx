@@ -8,7 +8,7 @@ export default function Index() {
 
 	return (
 		<View className="px-4" style={{ paddingTop: insets.top + 16 }}>
-			<Link href="/(test)" replace>
+			<Link href="/(test)/(tabs)" replace>
 				Ir al ejemplo
 			</Link>
 		</View>
