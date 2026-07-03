@@ -124,7 +124,7 @@ function ButtonRoot({
 							style={animatedStyle}
 							className={clsx(
 								'border-foreground flex-row items-center justify-center gap-2 rounded-xl border-2 px-6 py-2',
-								VARIANT_BG_CLASS[variant],
+								(!contentClassName || !/\bbg-/.test(contentClassName)) && VARIANT_BG_CLASS[variant],
 								contentClassName,
 							)}
 						>
