@@ -11,6 +11,18 @@ export default function Index() {
 			<Link href="/(test)/(tabs)" replace>
 				Ir al ejemplo
 			</Link>
+
+			<Link href="/(admin)" replace>
+				Entrar como admin
+			</Link>
+
+			<Link href="/(technician)" replace>
+				Entrar como Técnico
+			</Link>
+
+			<Link href="/(member)" replace>
+				Entrar como Miembro
+			</Link>
 		</View>
 	);
 }
