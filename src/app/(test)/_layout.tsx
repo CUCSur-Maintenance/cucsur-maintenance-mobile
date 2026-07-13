@@ -1,9 +1,17 @@
 import { Stack } from 'expo-router';
+import { View } from 'react-native';
 
-export default function StudentLayout() {
-	// las pantallas de este layout no mostrarán el header
-	// Pantallas que pertenecen a este layout
-	//
-	// - notifications
-	return <Stack screenOptions={{ headerShown: false }} />;
+export default function TestLayout() {
+	return (
+		<View className="flex-1">
+			<Stack
+				screenOptions={{
+					headerShown: false,
+				}}
+			>
+				<Stack.Screen name="(tabs)" />
+				<Stack.Screen name="notifications" />
+			</Stack>
+		</View>
+	);
 }

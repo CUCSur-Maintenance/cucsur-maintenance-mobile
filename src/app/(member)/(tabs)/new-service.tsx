@@ -3,10 +3,11 @@ import { Button } from '@/components/common/button';
 import StyledText from '@/components/common/styled-text';
 import { Input } from '@/components/forms/input';
 import { Select, SelectOption } from '@/components/forms/select';
-import { DotBackground } from '@/components/ui/dot-background';
+import KeyboardAvoidingView from '@/components/ui/keyboard-avoiding-view';
 import { campusOptions } from '@/constants/campus-options';
 import { serviceTypes } from '@/constants/services/service-types';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import {
 	ImageBackground,
@@ -15,8 +16,10 @@ import {
 	Text,
 	View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function NewServiceScreen() {
+	const insets = useSafeAreaInsets();
 	const [selectedServiceTypeId, setSelectedServiceTypeId] = useState<
 		string | null
 	>(null);
@@ -29,41 +32,43 @@ export default function NewServiceScreen() {
 	);
 
 	const [textareaValue, setTextareaValue] = useState('');
-const [locationValue, setLocationValue] = useState('');
+	const [locationValue, setLocationValue] = useState('');
 
 	const [selectedCampus, setSelectedCampus] = useState<SelectOption | null>(
 		null,
 	);
 
-
-
 	return (
-		<View className="flex-1">
-
+		<KeyboardAvoidingView>
 			<ScrollView
 				className="flex-1"
-				contentContainerClassName="gap-5 px-4 py-5"
+				contentContainerStyle={{
+					paddingTop: insets.top + 72,
+					paddingBottom: insets.bottom + 100,
+					flexGrow: 1,
+					paddingHorizontal: 20,
+					gap: 20,
+				}}
 				showsVerticalScrollIndicator={false}
 			>
 				<ImageBackground
-					source={require('../../../assets/images/header-new-services.webp')}
-					className="border-foreground h-40 overflow-hidden rounded-3xl border-2"
+					source={require('../../../../assets/images/header-new-services.webp')}
+					className="h-40 overflow-hidden rounded-3xl"
 					imageStyle={{ borderRadius: 24 }}
 				>
-					<View className="flex-1 justify-end bg-black/35 p-4">
-						<View className="flex-row items-center gap-3">
-							<View className="rounded-xl p-2">
-								<ImageBackground
-									source={require('@/assets/images/emojis/bucket_3d.webp')}
-									style={{ width: 34, height: 34 }}
-								/>
-							</View>
-
-							<Text className="font-display-bold text-xl text-white">
-								Nueva Solicitud de Servicio
+					<LinearGradient
+						colors={['transparent', 'rgba(0, 0, 0, 0.7)']}
+						className="flex-1 justify-end p-4"
+					>
+						<View className="items-center">
+							<Text className="font-display-bold text-3xl text-white">
+								Nueva Solicitud
+							</Text>
+							<Text className="font-display-bold text-3xl text-white">
+								de Servicio
 							</Text>
 						</View>
-					</View>
+					</LinearGradient>
 				</ImageBackground>
 
 				<View className="flex flex-col gap-3">
@@ -244,35 +249,35 @@ const [locationValue, setLocationValue] = useState('');
 					</Box>
 				</View>
 				<View className="gap-4">
-									<Box className="z-50">
-										<View className="mb-4">
-											<StyledText variant="h2">Ubicación</StyledText>
-										</View>
-				
-										<Select
-											label="Sede"
-											required
-											placeholder="Selecciona una sede..."
-											value={selectedCampus}
-											options={campusOptions}
-											onChange={setSelectedCampus}
-										/>
-										<Input>
-											<Input.Label required>Edificio / Aula</Input.Label>
-				
-											<Input.Container>
-												<Input.Icon name="location-outline" />
-				
-												<Input.Field
-													placeholder="(Ej. Pasillo norte, planta baja)"
-													value={locationValue}
-													onChangeText={setLocationValue}
-												/>
-											</Input.Container>
-										</Input>
-									</Box>
-								</View>
+					<Box className="z-50">
+						<View className="mb-4">
+							<StyledText variant="h2">Ubicación</StyledText>
+						</View>
+
+						<Select
+							label="Sede"
+							required
+							placeholder="Selecciona una sede..."
+							value={selectedCampus}
+							options={campusOptions}
+							onChange={setSelectedCampus}
+						/>
+						<Input>
+							<Input.Label required>Edificio / Aula</Input.Label>
+
+							<Input.Container>
+								<Input.Icon name="location-outline" />
+
+								<Input.Field
+									placeholder="(Ej. Pasillo norte, planta baja)"
+									value={locationValue}
+									onChangeText={setLocationValue}
+								/>
+							</Input.Container>
+						</Input>
+					</Box>
+				</View>
 			</ScrollView>
-		</View>
+		</KeyboardAvoidingView>
 	);
 }

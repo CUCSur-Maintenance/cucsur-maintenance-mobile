@@ -119,7 +119,7 @@ const InactiveTabButton = memo(
 				>
 					{renderIcon()}
 					<Text
-						className="mt-1 text-[10px] font-medium text-zinc-500 dark:text-zinc-400"
+						className="mt-1 text-[10px] font-medium text-zinc-500 uppercase dark:text-zinc-400"
 						numberOfLines={1}
 					>
 						{label}

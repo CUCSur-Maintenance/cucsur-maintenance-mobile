@@ -1,16 +1,19 @@
 import { DotBackground } from '@/components/ui/dot-background';
 import { CustomTabBar } from '@/components/ui/tabs/custom-tab-bar';
+import TopAppBar from '@/components/ui/top-app-bar';
 import { Tabs } from 'expo-router';
 import { View } from 'react-native';
 
-export default function TabsLayout() {
+export default function TestTabsLayout() {
 	return (
-		<View style={{ flex: 1 }}>
+		<View className="bg-screen flex-1">
 			<DotBackground />
+			<TopAppBar />
+
 			<Tabs
 				tabBar={(props) => <CustomTabBar {...props} />}
 				screenOptions={{
-					headerShown: true,
+					headerShown: false,
 					sceneStyle: { backgroundColor: 'transparent' },
 				}}
 			>

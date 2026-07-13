@@ -17,7 +17,8 @@ const source = Skia.RuntimeEffect.Make(`
     float dist = distance(grid, float2(spacing / 2.0));
     float radius = 0.8; // Ligeramente más pequeño para sutileza
     float alpha = smoothstep(radius + 0.5, radius - 0.5, dist);
-    return iColor * alpha;
+    float finalAlpha = iColor.a * alpha;
+    return half4(iColor.rgb * finalAlpha, finalAlpha);
   }
 `)!;
 
@@ -29,7 +30,7 @@ export const DotBackground = memo(({ style, ...props }: ViewProps) => {
 	const uniforms = useMemo(() => {
 		return {
 			iResolution: [width, height],
-			iColor: isDark ? [1, 1, 1, 0.15] : [0, 0, 0, 0.35],
+			iColor: isDark ? [1, 1, 1, 0.4] : [0, 0, 0, 0.4],
 			spacing: 24.0,
 		};
 	}, [isDark, width, height]);

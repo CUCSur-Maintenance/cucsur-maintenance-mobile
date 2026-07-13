@@ -11,6 +11,7 @@
 	--font-display-medium: Poppins-Medium;
 	--font-display-semibold: Poppins-SemiBold;
 	--font-display-bold: Poppins-Bold;
+	--font-display-black: Poppins-Black;
 
 	/* Colors */
 	--color-primary: var(--color-blue-500);
@@ -50,7 +51,7 @@
 		@variant dark {
 			/* Colors */
 			--color-background: var(--color-zinc-900);
-			--color-screen: var(--color-zinc-900);
+			--color-screen: var(--color-zinc-800);
 			--color-background-focused: #27272a;
 			--color-headers: var(--color-zinc-950);
 			/* --color-surface: var(--color-zinc-950); */

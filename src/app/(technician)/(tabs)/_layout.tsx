@@ -1,17 +1,19 @@
 import { DotBackground } from '@/components/ui/dot-background';
 import { CustomTabBar } from '@/components/ui/tabs/custom-tab-bar';
+import TopAppBar from '@/components/ui/top-app-bar';
 import { Tabs } from 'expo-router';
 import { View } from 'react-native';
 
-export default function AdminLayout() {
+export default function TechnicianTabsLayout() {
 	return (
-		<View className="flex-1">
+		<View className="bg-screen flex-1">
 			<DotBackground />
+			<TopAppBar />
 
 			<Tabs
 				tabBar={(props) => <CustomTabBar {...props} />}
 				screenOptions={{
-					headerShown: true,
+					headerShown: false,
 					sceneStyle: { backgroundColor: 'transparent' },
 				}}
 			>
@@ -19,31 +21,21 @@ export default function AdminLayout() {
 					name="index"
 					options={{
 						title: 'Inicio',
-						tabBarIcon: 'home-outline' as any,
+						tabBarIcon: 'home' as any,
 					}}
 				/>
-
 				<Tabs.Screen
-					name="reports"
+					name="tasks"
 					options={{
-						title: 'Reportes',
-						tabBarIcon: 'document-text-outline' as any,
+						title: 'Tareas',
+						tabBarIcon: 'list' as any,
 					}}
 				/>
-
 				<Tabs.Screen
-					name="departments"
+					name="history"
 					options={{
-						title: 'Departamentos',
-						tabBarIcon: 'business-outline' as any,
-					}}
-				/>
-
-				<Tabs.Screen
-					name="staff"
-					options={{
-						title: 'Personal',
-						tabBarIcon: 'people-outline' as any,
+						title: 'Historial',
+						tabBarIcon: 'time' as any,
 					}}
 				/>
 			</Tabs>

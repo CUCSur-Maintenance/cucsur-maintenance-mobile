@@ -7,8 +7,10 @@ import { PasswordInput } from '@/components/forms/password-input';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function Index() {
+	const insets = useSafeAreaInsets();
 	const [textValue, setTextValue] = useState('');
 	const [errorValue, setErrorValue] = useState('');
 	const [password, setPassword] = useState('');
@@ -17,8 +19,12 @@ export default function Index() {
 
 	return (
 		<ScrollView
-			className="flex-1"
-			contentContainerClassName="gap-6 p-4 pb-12"
+			contentContainerStyle={{
+				paddingTop: insets.top + 72,
+				paddingBottom: insets.bottom + 100,
+				paddingHorizontal: 20,
+				gap: 24,
+			}}
 		>
 			<StyledText variant="h1" uppercase className="mb-2 text-center">
 				Catálogo de Componentes

@@ -3,12 +3,16 @@ import { Button } from '@/components/common/button';
 import StyledText from '@/components/common/styled-text';
 import { Input } from '@/components/forms/input';
 import { Select, type SelectOption } from '@/components/forms/select';
-import { DotBackground } from '@/components/ui/dot-background';
+import KeyboardAvoidingView from '@/components/ui/keyboard-avoiding-view';
 import { campusOptions } from '@/constants/campus-options';
 import { faultTypes } from '@/constants/reports/fault-types-reports';
-import { impactOptions, type ImpactOption } from '@/constants/reports/impact-options';
+import {
+	impactOptions,
+	type ImpactOption,
+} from '@/constants/reports/impact-options';
 import { useEvidenceImages } from '@/hooks/use-evidence-images';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import {
 	Image,
@@ -18,8 +22,10 @@ import {
 	Text,
 	View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function NewFaultScreen() {
+	const insets = useSafeAreaInsets();
 	const [selectedFaultTypeId, setSelectedFaultTypeId] = useState<
 		string | null
 	>(null);
@@ -42,32 +48,33 @@ export default function NewFaultScreen() {
 	);
 
 	return (
-		<View className="flex-1">
-
+		<KeyboardAvoidingView>
 			<ScrollView
 				className="flex-1"
-				contentContainerClassName="gap-5 px-4 py-5"
+				contentContainerStyle={{
+					paddingTop: insets.top + 72,
+					paddingBottom: insets.bottom + 100,
+					flexGrow: 1,
+					paddingHorizontal: 20,
+					gap: 20,
+				}}
 				showsVerticalScrollIndicator={false}
 			>
 				<ImageBackground
-					source={require('../../../assets/images/header-new-fault.webp')}
-					className="border-foreground h-40 overflow-hidden rounded-3xl border-2"
+					source={require('../../../../assets/images/header-new-fault.webp')}
+					className="h-40 overflow-hidden rounded-3xl"
 					imageStyle={{ borderRadius: 24 }}
 				>
-					<View className="flex-1 justify-end bg-black/35 p-4">
-						<View className="flex-row items-center gap-3">
-							<View className="rounded-xl p-2">
-								<ImageBackground
-									source={require('@/assets/images/emojis/construction_3d.webp')}
-									style={{ width: 34, height: 34 }}
-								/>
-							</View>
-
+					<LinearGradient
+						colors={['transparent', 'rgba(0, 0, 0, 0.7)']}
+						className="flex-1 justify-end p-4"
+					>
+						<View className="items-center">
 							<Text className="font-display-bold text-3xl text-white">
-								Reportar una falla
+								Reportar una Falla
 							</Text>
 						</View>
-					</View>
+					</LinearGradient>
 				</ImageBackground>
 
 				<View className="flex flex-col gap-3">
@@ -431,6 +438,6 @@ export default function NewFaultScreen() {
 					</Box>
 				</View>
 			</ScrollView>
-		</View>
+		</KeyboardAvoidingView>
 	);
 }

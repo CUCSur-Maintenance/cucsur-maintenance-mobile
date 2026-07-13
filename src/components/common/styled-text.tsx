@@ -12,6 +12,7 @@ export type TextVariant =
 	| 'h2'
 	| 'h3'
 	| 'body'
+	| 'bodyMedium'
 	| 'bodySemiBold'
 	| 'bodyBold'
 	| 'label'
@@ -47,6 +48,7 @@ const variantClasses: Record<TextVariant, string> = {
 	h2: 'font-display-bold text-xl',
 	h3: 'font-display-semibold text-lg',
 	body: 'font-sans text-base',
+	bodyMedium: 'font-sans-medium text-base',
 	bodySemiBold: 'font-sans-semibold text-base',
 	bodyBold: 'font-sans-bold text-base',
 	label: 'font-sans-medium text-sm',
