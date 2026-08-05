@@ -12,6 +12,8 @@ export default function ManagerLayout() {
 				<Stack.Screen name="(tabs)" />
 				<Stack.Screen name="my-profile" />
 				<Stack.Screen name="notifications" />
+				<Stack.Screen name="users/[id]" />
+				<Stack.Screen name="departments/[id]" />
 			</Stack>
 		</View>
 	);

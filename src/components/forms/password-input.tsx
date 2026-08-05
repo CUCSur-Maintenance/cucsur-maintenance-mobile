@@ -9,10 +9,17 @@ interface PasswordInputProps extends TextInputProps {
 	label: string;
 	error?: string;
 	icon?: any;
+	required?: boolean;
 }
 
+/*
+ * Password Input.
+ *
+ * Usage:
+ *   <PasswordInput icon="lock-outline" label="Password" error="Error" />
+ */
 export const PasswordInput = forwardRef<TextInput, PasswordInputProps>(
-	({ label, error, icon, ...props }, ref) => {
+	({ label, error, icon, required, ...props }, ref) => {
 		const [isVisible, setIsVisible] = useState(false);
 		const { colors } = useThemeColors();
 
@@ -23,7 +30,7 @@ export const PasswordInput = forwardRef<TextInput, PasswordInputProps>(
 
 		return (
 			<Input hasError={!!error}>
-				<Input.Label required>{label}</Input.Label>
+				<Input.Label required={required}>{label}</Input.Label>
 				<Input.Container>
 					{icon && <Input.Icon name={icon} />}
 					<Input.Field
@@ -37,7 +44,7 @@ export const PasswordInput = forwardRef<TextInput, PasswordInputProps>(
 					<Pressable onPress={toggleVisibility} className="pr-4">
 						<Feather
 							name={isVisible ? 'eye-off' : 'eye'}
-							size={22}
+							size={20}
 							color={colors.foreground}
 						/>
 					</Pressable>

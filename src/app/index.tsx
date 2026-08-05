@@ -1,46 +1,27 @@
-import StyledText from '@/components/common/styled-text';
 import '@/global.css';
-import { Link } from 'expo-router';
-import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAuthStore } from '@/stores/use-auth-store';
+import { Role } from '@/types/domain.types';
+import { Redirect } from 'expo-router';
 
 export default function Index() {
-	const insets = useSafeAreaInsets();
+	const { isAuthenticated, user } = useAuthStore();
 
-	return (
-		<View
-			className="flex-1 items-center justify-center gap-4 bg-zinc-100 px-4 dark:bg-zinc-900"
-			style={{ paddingTop: insets.top + 16 }}
-		>
-			<Link href="/(test)/(tabs)" replace>
-				<StyledText variant="h1" uppercase>
-					Test
-				</StyledText>
-			</Link>
+	if (!isAuthenticated) {
+		return <Redirect href="/auth" />;
+	}
 
-			<Link href="/(manager)/(tabs)" replace>
-				<StyledText variant="h1" uppercase>
-					Manager
-				</StyledText>
-			</Link>
-
-			<Link href="/(technician)/(tabs)" replace>
-				<StyledText variant="h1" uppercase>
-					Technician
-				</StyledText>
-			</Link>
-
-			<Link href="/(member)/(tabs)" replace>
-				<StyledText variant="h1" uppercase>
-					Member
-				</StyledText>
-			</Link>
-
-			<Link href="/(head)/(tabs)" replace>
-				<StyledText variant="h1" uppercase>
-					Head
-				</StyledText>
-			</Link>
-		</View>
-	);
+	const role = user?.role;
+	if (role === Role.MEMBER) {
+		return <Redirect href="/(member)/(tabs)" />;
+	}
+	if (role === Role.DEPARTMENT_HEAD) {
+		return <Redirect href="/(head)/(tabs)" />;
+	}
+	if (role === Role.TECHNICIAN) {
+		return <Redirect href="/(technician)/(tabs)" />;
+	}
+	if (role === Role.MANAGER) {
+		return <Redirect href="/(manager)/(tabs)" />;
+	}
+	return <Redirect href="/auth" />;
 }

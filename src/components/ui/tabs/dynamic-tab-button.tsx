@@ -13,12 +13,12 @@ import {
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
 	interpolate,
-	runOnJS,
 	useAnimatedStyle,
 	useSharedValue,
 	withSpring,
 	withTiming,
 } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 
 // ============================================================================
 // Constants & Types
@@ -95,6 +95,8 @@ const ActiveTabButton = memo(
 	},
 );
 
+ActiveTabButton.displayName = 'ActiveTabButton';
+
 const InactiveTabButton = memo(
 	({
 		renderIcon,
@@ -130,6 +132,8 @@ const InactiveTabButton = memo(
 	},
 );
 
+InactiveTabButton.displayName = 'InactiveTabButton';
+
 // ============================================================================
 // Main Component
 // ============================================================================
@@ -150,7 +154,7 @@ export const DynamicTabButton = (props: DynamicTabButtonProps) => {
 		isFocused.value = withTiming(focused ? 1 : 0, {
 			duration: ANIM_CONFIG.DURATION,
 		});
-	}, [focused]);
+	}, [focused, isFocused]);
 
 	const handleHaptic = () => {
 		Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -166,13 +170,13 @@ export const DynamicTabButton = (props: DynamicTabButtonProps) => {
 		.runOnJS(false)
 		.onBegin(() => {
 			pressed.value = withSpring(1, ANIM_CONFIG.SPRING);
-			runOnJS(handleHaptic)();
+			scheduleOnRN(handleHaptic);
 		})
 		.onFinalize(() => {
 			pressed.value = withSpring(0, ANIM_CONFIG.SPRING);
 		})
 		.onEnd(() => {
-			runOnJS(handlePress)();
+			scheduleOnRN(handlePress);
 		});
 
 	const animatedStyle = useAnimatedStyle(() => {

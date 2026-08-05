@@ -6,7 +6,7 @@ import { View } from 'react-native';
 
 export default function ManagerTabsLayout() {
 	return (
-		<View className="bg-screen flex-1">
+		<View className="bg-surface flex-1">
 			<DotBackground />
 			<TopAppBar />
 
@@ -26,9 +26,17 @@ export default function ManagerTabsLayout() {
 				/>
 
 				<Tabs.Screen
-					name="reports"
+					name="faults"
 					options={{
-						title: 'Reportes',
+						title: 'Fallas',
+						tabBarIcon: 'alert-circle' as any,
+					}}
+				/>
+
+				<Tabs.Screen
+					name="services"
+					options={{
+						title: 'Servicios',
 						tabBarIcon: 'document-text' as any,
 					}}
 				/>
@@ -36,15 +44,15 @@ export default function ManagerTabsLayout() {
 				<Tabs.Screen
 					name="departments"
 					options={{
-						title: 'Departamentos',
+						title: 'Áreas',
 						tabBarIcon: 'business' as any,
 					}}
 				/>
 
 				<Tabs.Screen
-					name="staff"
+					name="users"
 					options={{
-						title: 'Personal',
+						title: 'Usuarios',
 						tabBarIcon: 'people' as any,
 					}}
 				/>

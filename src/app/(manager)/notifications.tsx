@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 export default function NotificationsScreen() {
 	const insets = useSafeAreaInsets();
 	return (
-		<View className="bg-screen flex-1">
+		<View className="bg-surface flex-1">
 			<DotBackground />
 			<TopAppBar />
 			<View

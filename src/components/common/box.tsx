@@ -9,11 +9,11 @@ import {
 } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
-	runOnJS,
 	useAnimatedStyle,
 	useSharedValue,
 	withTiming,
 } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 
 type ShadowDepth = 0 | 0.5 | 1 | 2 | 3;
 
@@ -37,7 +37,7 @@ export interface BoxProps extends ViewProps {
 	withDoubleShadow?: boolean;
 	/** Clase Tailwind para el color de la sombra secundaria. Por defecto 'bg-zinc-400'. */
 	doubleShadowColor?: string;
-	/** Clase Tailwind para el color del borde. Por defecto 'border-foreground'. */
+	/** Clase Tailwind para el color del borde. Por defecto 'border-outline'. */
 	borderColor?: string;
 	/** Si se provee, la tarjeta se vuelve presionable con animación brutalista. */
 	onPress?: () => void;
@@ -78,14 +78,14 @@ export function Box({
 	children,
 	contentStyle,
 	contentClassName,
-	borderRadius = 12,
+	borderRadius = 24,
 	borderWidth = 2,
 	borderStyle = 'solid',
 	shadowOffset = 1,
 	shadowColor = 'bg-shadow',
 	withDoubleShadow = false,
 	doubleShadowColor = 'bg-zinc-400',
-	borderColor = 'border-foreground',
+	borderColor = 'border-outline',
 	onPress,
 	className,
 	style,
@@ -112,13 +112,13 @@ export function Box({
 		.maxDeltaY(10)
 		.onBegin(() => {
 			offset.set(withTiming(pressAmount, { duration: 100 }));
-			runOnJS(handleHaptic)();
+			scheduleOnRN(handleHaptic);
 		})
 		.onFinalize(() => {
 			offset.set(withTiming(0, { duration: 150 }));
 		})
 		.onEnd(() => {
-			if (onPress) runOnJS(onPress)();
+			if (onPress) scheduleOnRN(onPress);
 		});
 
 	const shadowLayerBase: ViewStyle = {
@@ -167,7 +167,7 @@ export function Box({
 			{/* Superficie (se anima al hacer press) */}
 			<Animated.View
 				className={cn(
-					'bg-background overflow-hidden p-4',
+					'bg-surface-container overflow-hidden p-4',
 					borderColor,
 					contentClassName,
 				)}

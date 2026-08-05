@@ -1,10 +1,12 @@
 import { Button } from '@/components/common/button';
 import StyledText from '@/components/common/styled-text';
+import { useThemeColors } from '@/hooks/use-theme';
+import { useAuthStore } from '@/stores/use-auth-store';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { useNavigation, usePathname, useRouter } from 'expo-router';
+import { usePathname, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Modal, Pressable, View, useColorScheme } from 'react-native';
+import { Modal, Pressable, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, {
 	FadeIn,
@@ -15,23 +17,19 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function TopAppBar() {
 	const router = useRouter();
-	const navigation = useNavigation();
 	const pathname = usePathname();
 	const insets = useSafeAreaInsets();
 	const [menuVisible, setMenuVisible] = useState(false);
-	const colorScheme = useColorScheme();
-	const isDark = colorScheme === 'dark';
+	const { colors } = useThemeColors();
 
-	const surfaceColor = isDark ? '#18181b' : '#ffffff';
-	const pressedColor = isDark ? '#222222' : '#E7E7E7';
-	const onSurfaceColor = isDark ? '#ffffff' : '#000000';
+	const logout = useAuthStore((state) => state.logout);
 
-	// Determinar qué elementos mostrar según la ruta
 	const isTabScreen = [
 		'/',
 		'/new-fault',
 		'/new-service',
-		'/reports',
+		'/faults',
+		'/services',
 		'/departments',
 		'/staff',
 		'/users',
@@ -73,15 +71,15 @@ export default function TopAppBar() {
 							style={({ pressed }) => [
 								{
 									backgroundColor: pressed
-										? pressedColor
-										: surfaceColor,
+										? colors.scHover
+										: colors.surfaceContainer,
 								},
 							]}
 						>
 							<Ionicons
 								name="arrow-back"
 								size={28}
-								color={onSurfaceColor}
+								color={colors.onSurface}
 							/>
 						</Pressable>
 					</Animated.View>
@@ -93,7 +91,7 @@ export default function TopAppBar() {
 				<View className="relative">
 					<Animated.View
 						layout={LinearTransition.duration(200)}
-						className="flex-row overflow-hidden rounded-full bg-white shadow-sm dark:bg-zinc-900"
+						className="bg-surface-container flex-row overflow-hidden rounded-full shadow-sm"
 					>
 						{showNotifications && (
 							<Animated.View
@@ -112,15 +110,15 @@ export default function TopAppBar() {
 									style={({ pressed }) => [
 										{
 											backgroundColor: pressed
-												? pressedColor
-												: surfaceColor,
+												? colors.scHover
+												: colors.surfaceContainer,
 										},
 									]}
 								>
 									<Ionicons
 										name="notifications-outline"
 										size={28}
-										color={onSurfaceColor}
+										color={colors.onSurface}
 									/>
 								</Pressable>
 							</Animated.View>
@@ -138,15 +136,15 @@ export default function TopAppBar() {
 								style={({ pressed }) => [
 									{
 										backgroundColor: pressed
-											? pressedColor
-											: surfaceColor,
+											? colors.scHover
+											: colors.surfaceContainer,
 									},
 								]}
 							>
 								<Ionicons
 									name="ellipsis-horizontal"
 									size={28}
-									color={onSurfaceColor}
+									color={colors.onSurface}
 								/>
 							</Pressable>
 						</Animated.View>
@@ -181,7 +179,7 @@ export default function TopAppBar() {
 									<Animated.View
 										entering={FadeIn.duration(150)}
 										exiting={FadeOut.duration(150)}
-										className="gap-4 rounded-3xl bg-white p-4 shadow-lg dark:bg-zinc-900"
+										className="bg-surface-container gap-4 rounded-3xl p-4 shadow-lg"
 									>
 										{/* my profile */}
 										<Pressable
@@ -203,7 +201,7 @@ export default function TopAppBar() {
 											<Ionicons
 												name="person-circle-outline"
 												size={24}
-												color={onSurfaceColor}
+												color={colors.onSurface}
 											/>
 											<StyledText variant="bodySemiBold">
 												Mi perfil
@@ -211,7 +209,7 @@ export default function TopAppBar() {
 										</Pressable>
 
 										{/* divider */}
-										<View className="h-px bg-zinc-300 dark:bg-zinc-700" />
+										<View className="divider" />
 
 										{/* logout button */}
 										<Button
@@ -220,11 +218,8 @@ export default function TopAppBar() {
 													Haptics.ImpactFeedbackStyle
 														.Light,
 												);
-												(navigation as any).reset({
-													index: 0,
-													routes: [{ name: 'index' }],
-												});
 												setMenuVisible(false);
+												logout();
 											}}
 											variant="danger"
 										>

@@ -1,0 +1,325 @@
+import { brand, colors } from '@/constants/theme';
+import {
+	Campus,
+	FaultType,
+	ImpactLevel,
+	Priority,
+	ReportStatus,
+	Role,
+	ServiceType,
+	TechnicianSpecialty,
+} from '@/types/domain.types';
+import type { Ionicons } from '@expo/vector-icons';
+import type { ComponentProps } from 'react';
+
+type IoniconName = ComponentProps<typeof Ionicons>['name'];
+
+export const ROLE_LABELS: Record<Role, string> = {
+	[Role.MANAGER]: 'Manager',
+	[Role.MEMBER]: 'Miembro',
+	[Role.DEPARTMENT_HEAD]: 'Jefe de Área',
+	[Role.TECHNICIAN]: 'Técnico',
+};
+
+export const ROLE_ROUTE_MAP: Record<Role, string> = {
+	[Role.MEMBER]: 'member',
+	[Role.DEPARTMENT_HEAD]: 'head',
+	[Role.TECHNICIAN]: 'technician',
+	[Role.MANAGER]: 'manager',
+};
+
+export const STATUS_LABELS: Record<ReportStatus, string> = {
+	[ReportStatus.PENDING_APPROVAL]: 'Pendiente',
+	[ReportStatus.APPROVED]: 'Aprobado',
+	[ReportStatus.REJECTED]: 'Rechazado',
+	[ReportStatus.ASSIGNED]: 'Asignado',
+	[ReportStatus.IN_PROGRESS]: 'En Progreso',
+	[ReportStatus.RESOLVED]: 'Resuelto',
+	[ReportStatus.CLOSED]: 'Cerrado',
+	[ReportStatus.CANCELLED]: 'Cancelado',
+};
+
+export const PRIORITY_LABELS: Record<Priority, string> = {
+	[Priority.LOW]: 'Baja',
+	[Priority.NORMAL]: 'Normal',
+	[Priority.HIGH]: 'Alta',
+	[Priority.URGENT]: 'Urgente',
+};
+
+export const IMPACT_LABELS: Record<ImpactLevel, string> = {
+	[ImpactLevel.LOW]: 'No Afecta',
+	[ImpactLevel.MEDIUM]: 'Afecta Parcialmente',
+	[ImpactLevel.HIGH]: 'Detiene la operación',
+};
+
+export const CAMPUS_LABELS: Record<Campus, string> = {
+	[Campus.CUCSUR_AUTLAN]: 'Sede Principal',
+	[Campus.CUCSUR_ANONAS]: 'Las Anonas',
+	[Campus.CUCSUR_EL_GRULLO]: 'Edificio de Lic. en Artes',
+	[Campus.CUCSUR_POSGRADOS]: 'Posgrados',
+	[Campus.CASA_UNIVERSITARIA_AUTLAN]: 'Casa Universitaria',
+	[Campus.CAMPO_TORTUGUERO]: 'Campo Tortuguero',
+	[Campus.LAS_URRACAS]: 'Las Urracas',
+	[Campus.CUCSUR_ZONAS_COSTERAS]: 'Zonas Costeras',
+};
+
+export const FAULT_TYPE_LABELS: Record<FaultType, string> = {
+	[FaultType.ELECTRICAL]: 'Eléctrica',
+	[FaultType.PLUMBING]: 'Fontanería',
+	[FaultType.AC]: 'Aire',
+	[FaultType.COMPUTER]: 'Cómputo',
+	[FaultType.FURNITURE]: 'Mobiliario',
+};
+
+export const SERVICE_TYPE_LABELS: Record<ServiceType, string> = {
+	[ServiceType.WATER]: 'Agua',
+	[ServiceType.CLEANING]: 'Limpieza',
+	[ServiceType.SUPPLIES]: 'Suministros',
+	[ServiceType.FURNITURE_LOAN]: 'Préstamo de Mobiliario',
+};
+
+export const SPECIALTY_LABELS: Record<TechnicianSpecialty, string> = {
+	[TechnicianSpecialty.ELECTRICAL]: 'Electricista',
+	[TechnicianSpecialty.PLUMBING]: 'Fontanero',
+	[TechnicianSpecialty.HVAC]: 'Climatización',
+	[TechnicianSpecialty.COMPUTER]: 'Soporte Técnico',
+	[TechnicianSpecialty.GENERAL]: 'Mantenimiento General',
+};
+
+export const IMPACT_CONFIG: Record<
+	ImpactLevel,
+	{ label: string; color: string; textColor: string }
+> = {
+	[ImpactLevel.LOW]: {
+		label: IMPACT_LABELS[ImpactLevel.LOW],
+		color: brand.brutalistGreen,
+		textColor: colors.light.onSurface,
+	},
+	[ImpactLevel.MEDIUM]: {
+		label: IMPACT_LABELS[ImpactLevel.MEDIUM],
+		color: brand.brutalistYellow,
+		textColor: colors.light.onSurface,
+	},
+	[ImpactLevel.HIGH]: {
+		label: IMPACT_LABELS[ImpactLevel.HIGH],
+		color: brand.brutalistRed,
+		textColor: colors.dark.onSurface,
+	},
+};
+
+export const STATUS_CONFIG: Record<
+	ReportStatus,
+	{ label: string; color: string; textColor: string }
+> = {
+	[ReportStatus.PENDING_APPROVAL]: {
+		label: STATUS_LABELS[ReportStatus.PENDING_APPROVAL],
+		color: brand.brutalistYellow,
+		textColor: colors.light.onSurface,
+	},
+	[ReportStatus.APPROVED]: {
+		label: STATUS_LABELS[ReportStatus.APPROVED],
+		color: brand.brutalistGreen,
+		textColor: colors.light.onSurface,
+	},
+	[ReportStatus.REJECTED]: {
+		label: STATUS_LABELS[ReportStatus.REJECTED],
+		color: brand.brutalistRed,
+		textColor: colors.dark.onSurface,
+	},
+	[ReportStatus.ASSIGNED]: {
+		label: STATUS_LABELS[ReportStatus.ASSIGNED],
+		color: brand.brutalistPurple,
+		textColor: colors.dark.onSurface,
+	},
+	[ReportStatus.IN_PROGRESS]: {
+		label: STATUS_LABELS[ReportStatus.IN_PROGRESS],
+		color: brand.brutalistBlue,
+		textColor: colors.dark.onSurface,
+	},
+	[ReportStatus.RESOLVED]: {
+		label: STATUS_LABELS[ReportStatus.RESOLVED],
+		color: brand.brutalistGreen,
+		textColor: colors.light.onSurface,
+	},
+	[ReportStatus.CLOSED]: {
+		label: STATUS_LABELS[ReportStatus.CLOSED],
+		color: brand.cancel,
+		textColor: colors.dark.onSurface,
+	},
+	[ReportStatus.CANCELLED]: {
+		label: STATUS_LABELS[ReportStatus.CANCELLED],
+		color: brand.cancel,
+		textColor: colors.dark.onSurface,
+	},
+};
+
+export const FAULT_TYPE_CONFIG: Record<
+	FaultType,
+	{ label: string; icon: IoniconName; color: string; textColor: string }
+> = {
+	[FaultType.ELECTRICAL]: {
+		label: 'Eléctrica',
+		icon: 'flash-outline',
+		color: brand.brutalistYellow,
+		textColor: '#18181b',
+	},
+	[FaultType.PLUMBING]: {
+		label: 'Plomería',
+		icon: 'water-outline',
+		color: brand.brutalistCyan,
+		textColor: '#18181b',
+	},
+	[FaultType.AC]: {
+		label: 'Climatización',
+		icon: 'snow-outline',
+		color: brand.brutalistPurple,
+		textColor: '#ffffff',
+	},
+	[FaultType.COMPUTER]: {
+		label: 'Cómputo',
+		icon: 'desktop-outline',
+		color: brand.brutalistGreen,
+		textColor: '#18181b',
+	},
+	[FaultType.FURNITURE]: {
+		label: 'Mobiliario',
+		icon: 'cube-outline',
+		color: brand.brutalistOrange,
+		textColor: '#18181b',
+	},
+};
+
+export const SERVICE_TYPE_CONFIG: Record<
+	ServiceType,
+	{ label: string; icon: IoniconName; color: string; textColor: string }
+> = {
+	[ServiceType.WATER]: {
+		label: 'Agua',
+		icon: 'water-outline',
+		color: brand.brutalistCyan,
+		textColor: '#18181b',
+	},
+	[ServiceType.CLEANING]: {
+		label: 'Limpieza',
+		icon: 'trash-outline',
+		color: brand.brutalistGreen,
+		textColor: '#18181b',
+	},
+	[ServiceType.SUPPLIES]: {
+		label: 'Materiales',
+		icon: 'cube-outline',
+		color: brand.brutalistOrange,
+		textColor: '#18181b',
+	},
+	[ServiceType.FURNITURE_LOAN]: {
+		label: 'Mobiliario',
+		icon: 'bed-outline',
+		color: brand.brutalistPurple,
+		textColor: '#ffffff',
+	},
+};
+
+export const TECHNICIAN_SPECIALTY_CONFIG: Record<
+	TechnicianSpecialty,
+	{ label: string; icon: IoniconName; color: string; textColor: string }
+> = {
+	[TechnicianSpecialty.ELECTRICAL]: {
+		label: 'Electricista',
+		icon: 'flash-outline',
+		color: brand.brutalistYellow,
+		textColor: '#18181b',
+	},
+	[TechnicianSpecialty.PLUMBING]: {
+		label: 'Fontanero',
+		icon: 'water-outline',
+		color: brand.brutalistCyan,
+		textColor: '#18181b',
+	},
+	[TechnicianSpecialty.HVAC]: {
+		label: 'Climatización',
+		icon: 'snow-outline',
+		color: brand.brutalistPurple,
+		textColor: '#ffffff',
+	},
+	[TechnicianSpecialty.COMPUTER]: {
+		label: 'Soporte Técnico',
+		icon: 'desktop-outline',
+		color: brand.brutalistGreen,
+		textColor: '#18181b',
+	},
+	[TechnicianSpecialty.GENERAL]: {
+		label: 'Mantenimiento General',
+		icon: 'construct-outline',
+		color: brand.brutalistOrange,
+		textColor: '#18181b',
+	},
+};
+
+export const ROLE_CONFIG: Record<
+	Role,
+	{ label: string; icon: IoniconName; color: string; textColor: string }
+> = {
+	[Role.MANAGER]: {
+		label: 'Admin',
+		icon: 'sparkles',
+		color: brand.brutalistPink,
+		textColor: '#ffffff',
+	},
+	[Role.DEPARTMENT_HEAD]: {
+		label: 'Jefe',
+		icon: 'briefcase',
+		color: brand.brutalistPurple,
+		textColor: '#ffffff',
+	},
+	[Role.TECHNICIAN]: {
+		label: 'Técnico',
+		icon: 'construct',
+		color: brand.brutalistOrange,
+		textColor: '#18181b',
+	},
+	[Role.MEMBER]: {
+		label: 'Miembro',
+		icon: 'person',
+		color: brand.brutalistCyan,
+		textColor: '#18181b',
+	},
+};
+
+// ==========================================
+// TDDO pass these configs to web
+// ==========================================
+export const DEPARTMENT_VISIBILITY_CONFIG: Record<
+	'true' | 'false',
+	{ label: string; icon: IoniconName; color: string; textColor: string }
+> = {
+	true: {
+		label: 'Público',
+		icon: 'earth',
+		color: brand.brutalistGreen,
+		textColor: colors.light.onSurface,
+	},
+	false: {
+		label: 'Privado',
+		icon: 'lock-closed',
+		color: brand.brutalistPurple,
+		textColor: colors.dark.onSurface,
+	},
+};
+
+export const USER_STATUS_CONFIG: Record<
+	'true' | 'false',
+	{ label: string; icon: IoniconName; color: string; textColor: string }
+> = {
+	true: {
+		label: 'Activo',
+		icon: 'checkmark-circle',
+		color: brand.brutalistGreen,
+		textColor: colors.light.onSurface,
+	},
+	false: {
+		label: 'Inactivo',
+		icon: 'close-circle',
+		color: brand.brutalistRed,
+		textColor: colors.dark.onSurface,
+	},
+};

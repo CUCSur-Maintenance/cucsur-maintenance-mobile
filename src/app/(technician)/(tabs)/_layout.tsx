@@ -6,7 +6,7 @@ import { View } from 'react-native';
 
 export default function TechnicianTabsLayout() {
 	return (
-		<View className="bg-screen flex-1">
+		<View className="bg-surface flex-1">
 			<DotBackground />
 			<TopAppBar />
 
@@ -20,15 +20,8 @@ export default function TechnicianTabsLayout() {
 				<Tabs.Screen
 					name="index"
 					options={{
-						title: 'Inicio',
+						title: 'Mis tareas',
 						tabBarIcon: 'home' as any,
-					}}
-				/>
-				<Tabs.Screen
-					name="tasks"
-					options={{
-						title: 'Tareas',
-						tabBarIcon: 'list' as any,
 					}}
 				/>
 				<Tabs.Screen

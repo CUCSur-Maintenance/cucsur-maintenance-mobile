@@ -1,5 +1,5 @@
-import type { ComponentProps } from 'react';
 import { Ionicons } from '@expo/vector-icons';
+import type { ComponentProps } from 'react';
 
 type IoniconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -41,7 +41,7 @@ export const faultTypes: FaultType[] = [
 	{
 		id: 'hvac',
 		label: 'Climatización',
-		value: 'HVAC',
+		value: 'AC',
 		icon: 'snow-outline',
 		subcategories: [
 			'No enfría',

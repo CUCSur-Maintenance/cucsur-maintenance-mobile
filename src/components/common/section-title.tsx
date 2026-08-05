@@ -42,7 +42,7 @@ function SectionTitle({
 		<Animated.View
 			layout={LinearTransition.springify()}
 			style={style}
-			className={cn('mb-2 flex-row items-center gap-2', className)}
+			className={cn('flex-row items-center gap-2', className)}
 			accessibilityRole="header"
 			{...props}
 		>
@@ -63,7 +63,7 @@ function SectionTitle({
 				{subtitle && (
 					<StyledText
 						muted
-						variant="body"
+						variant="captionBold"
 						className={subtitleClassName}
 					>
 						{subtitle}

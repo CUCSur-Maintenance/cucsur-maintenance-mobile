@@ -1,7 +1,7 @@
 import StyledText from '@/components/common/styled-text';
 import { useThemeColors } from '@/hooks/use-theme';
+import { cn } from '@/lib/utils';
 import { Ionicons } from '@expo/vector-icons';
-import { clsx } from 'clsx';
 import React, { createContext, forwardRef, useContext, useState } from 'react';
 import { TextInput, View, type TextInputProps } from 'react-native';
 import Animated, {
@@ -35,8 +35,8 @@ function useInputContext() {
  * <Input>
  *   <Input.Label>Nombre</Input.Label>
  *   <Input.Container>
- *     <Input.Field placeholder="Ingresa tu nombre" />
  *     <Input.Icon name="person" />
+ *     <Input.Field placeholder="Ingresa tu nombre" />
  *   </Input.Container>
  *   <Input.Error>Este campo es obligatorio</Input.Error>
  * </Input>
@@ -56,7 +56,7 @@ function InputRoot({
 		<InputContext.Provider value={{ isFocused, setIsFocused, hasError }}>
 			<Animated.View
 				layout={LinearTransition.springify()}
-				className={clsx('mb-4 w-full', style)}
+				className={cn('mb-4 w-full', style)}
 			>
 				{children}
 			</Animated.View>
@@ -75,12 +75,7 @@ function InputLabel({
 	required?: boolean;
 }) {
 	return (
-		<StyledText
-			className={clsx(
-				'font-sans-bold text-foreground mb-2 text-base',
-				className,
-			)}
-		>
+		<StyledText variant="labelBold" className={cn('mb-2', className)}>
 			{children}
 			{required && (
 				<StyledText className="text-brutalist-red">*</StyledText>
@@ -103,10 +98,10 @@ function InputContainer({
 		// Capa de sombra offset (efecto brutalista)
 		<View className="bg-shadow rounded-xl">
 			<View
-				className={clsx(
-					'bg-background border-foreground -translate-x-0.5 -translate-y-0.5 flex-row items-center rounded-xl border-2',
-					isFocused && 'bg-background-focused',
-					hasError && 'border-brutalist-red',
+				className={cn(
+					'bg-surface-container-high border-outline -translate-x-0.5 -translate-y-0.5 flex-row items-center rounded-xl border-2',
+					isFocused && 'bg-surface-field-focus',
+					hasError && 'border-danger',
 					className,
 				)}
 			>
@@ -127,11 +122,11 @@ const InputField = forwardRef<
 	return (
 		<TextInput
 			ref={ref}
-			className={clsx(
-				'font-sans-medium text-foreground flex-1 p-4 text-lg',
+			className={cn(
+				'font-sans-medium text-on-surface flex-1 px-2 py-4 text-base',
 				className,
 			)}
-			placeholderTextColor={colors.mutedForeground}
+			placeholderTextColor={colors.onSurfaceVariant}
 			onFocus={(e) => {
 				setIsFocused(true);
 				onFocus?.(e);
@@ -150,7 +145,7 @@ InputField.displayName = 'InputField';
 // InputIcon ===================================================================
 function InputIcon({
 	name,
-	size = 24,
+	size = 20,
 	className,
 }: {
 	name: keyof typeof Ionicons.glyphMap;
@@ -160,20 +155,29 @@ function InputIcon({
 	const { colors } = useThemeColors();
 
 	return (
-		<View className={clsx('pl-4', className)}>
-			<Ionicons name={name} size={size} color={colors.foreground} />
+		<View className={cn('pl-4', className)}>
+			<Ionicons name={name} size={size} color={colors.onSurface} />
 		</View>
 	);
 }
 
 // InputError ==================================================================
-function InputError({ children }: { children: React.ReactNode }) {
+function InputError({
+	children,
+	className,
+}: {
+	children: React.ReactNode;
+	className?: string;
+}) {
 	if (!children) return null;
 	return (
 		<Animated.Text
 			entering={FadeIn}
 			exiting={FadeOut}
-			className="text-brutalist-red font-sans-bold mt-1 text-sm"
+			className={cn(
+				'text-brutalist-red font-sans-bold mt-1 text-sm',
+				className,
+			)}
 			testID="input-error"
 		>
 			{children}
@@ -188,4 +192,3 @@ export const Input = Object.assign(InputRoot, {
 	Icon: InputIcon,
 	Error: InputError,
 });
-

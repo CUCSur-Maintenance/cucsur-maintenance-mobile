@@ -8,6 +8,7 @@ import { Text, type TextProps } from 'react-native';
  */
 export type TextVariant =
 	| 'super'
+	| 'superBlack'
 	| 'h1'
 	| 'h2'
 	| 'h3'
@@ -16,7 +17,10 @@ export type TextVariant =
 	| 'bodySemiBold'
 	| 'bodyBold'
 	| 'label'
-	| 'caption';
+	| 'labelBold'
+	| 'caption'
+	| 'captionSemiBold'
+	| 'captionBold';
 
 export interface StyledTextProps extends TextProps {
 	/** Variante tipográfica a utilizar. Por defecto 'body'. */
@@ -38,21 +42,27 @@ export interface StyledTextProps extends TextProps {
 	solid?: boolean;
 	/** Transforma el texto a mayúsculas. */
 	uppercase?: boolean;
+	/** Trunca el texto a 1 línea. */
+	truncate?: boolean;
 	/** Clases de Tailwind (Uniwind) adicionales. */
 	className?: string;
 }
 
 const variantClasses: Record<TextVariant, string> = {
-	super: 'font-super text-3xl',
-	h1: 'font-display-bold text-2xl',
+	super: 'font-super text-4xl',
+	superBlack: 'font-super-black text-4xl',
+	h1: 'font-super text-2xl',
 	h2: 'font-display-bold text-xl',
-	h3: 'font-display-semibold text-lg',
+	h3: 'font-display-bold text-lg',
 	body: 'font-sans text-base',
 	bodyMedium: 'font-sans-medium text-base',
 	bodySemiBold: 'font-sans-semibold text-base',
 	bodyBold: 'font-sans-bold text-base',
 	label: 'font-sans-medium text-sm',
+	labelBold: 'font-sans-bold text-sm',
 	caption: 'font-sans text-xs',
+	captionSemiBold: 'font-sans-semibold text-xs',
+	captionBold: 'font-sans-bold text-xs',
 };
 
 /**
@@ -71,25 +81,31 @@ export default function StyledText({
 	brand,
 	solid,
 	uppercase,
+	truncate,
+	numberOfLines,
 	className,
 	style,
 	...props
 }: StyledTextProps) {
 	// Determinar color base
 	const colorClass = ((): string => {
-		if (muted || type === 'muted') return 'text-muted-foreground';
+		if (muted || type === 'muted') return 'text-on-surface-variant';
 		if (brand || type === 'brand') return 'text-primary';
-		if (solid || type === 'solid') return 'text-foreground';
+		if (solid || type === 'solid') return 'text-on-surface';
 		if (color) {
 			if (color.startsWith('#')) return `text-[${color}]`;
 			return `text-${color}`;
 		}
-		return 'text-foreground';
+		return 'text-on-surface';
 	})();
 
 	return (
 		<Text
-			style={style}
+			style={[truncate && { flexShrink: 1 }, style]}
+			numberOfLines={numberOfLines ?? (truncate ? 1 : undefined)}
+			ellipsizeMode={
+				props.ellipsizeMode ?? (truncate ? 'tail' : undefined)
+			}
 			className={cn(
 				variantClasses[variant],
 				colorClass,

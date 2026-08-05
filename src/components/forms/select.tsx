@@ -1,4 +1,7 @@
 import StyledText from '@/components/common/styled-text';
+import BottomSheet from '@/components/ui/bottom-sheets';
+import { useThemeColors } from '@/hooks/use-theme';
+import { cn } from '@/lib/utils';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -9,12 +12,15 @@ export type SelectOption = {
 };
 
 type SelectProps = {
-	label: string;
+	label?: string;
 	placeholder?: string;
 	required?: boolean;
 	value: SelectOption | null;
 	options: SelectOption[];
 	onChange: (option: SelectOption | null) => void;
+	iconName?: keyof typeof Ionicons.glyphMap;
+	error?: string;
+	className?: string;
 };
 
 export function Select({
@@ -24,45 +30,75 @@ export function Select({
 	value,
 	options,
 	onChange,
+	iconName,
+	error,
+	className,
 }: SelectProps) {
 	const [isOpen, setIsOpen] = useState(false);
+	const { colors } = useThemeColors();
+	const hasError = !!error;
 
 	return (
-		<View className="relative z-50">
-			<View className="mb-2 flex-row items-center">
-				<StyledText variant="bodyBold" className="text-foreground">
+		<View className={cn('mb-4 w-full', className)}>
+			{label && (
+				<StyledText variant="labelBold" className="mb-2">
 					{label}
+					{required && (
+						<StyledText className="text-brutalist-red">
+							*
+						</StyledText>
+					)}
 				</StyledText>
+			)}
 
-				{required && (
-					<StyledText variant="bodyBold" className="text-red-500">
-						*
-					</StyledText>
-				)}
+			<View className="bg-shadow rounded-xl">
+				<Pressable
+					onPress={() => setIsOpen(true)}
+					className={cn(
+						'bg-surface-container border-outline -translate-x-0.5 -translate-y-0.5 flex-row items-center justify-between rounded-xl border-2 px-4 py-4',
+						hasError && 'border-brutalist-red',
+					)}
+				>
+					<View className="flex-1 flex-row items-center gap-3">
+						{iconName && (
+							<Ionicons
+								name={iconName}
+								size={20}
+								color={colors.foreground}
+							/>
+						)}
+						<StyledText
+							variant="body"
+							className={
+								value
+									? 'text-on-surface font-sans-medium'
+									: 'text-on-surface-variant'
+							}
+						>
+							{value?.label ?? placeholder}
+						</StyledText>
+					</View>
+
+					<Ionicons
+						name="chevron-down"
+						size={22}
+						color={colors.foreground}
+					/>
+				</Pressable>
 			</View>
 
-			<Pressable
-				onPress={() => setIsOpen(!isOpen)}
-				className="border-foreground flex-row items-center justify-between rounded-2xl border-2 bg-white px-4 py-4"
-			>
-				<StyledText
-					variant="body"
-					className={value ? 'text-foreground' : 'text-zinc-500'}
-				>
-					{value?.label ?? placeholder}
+			{error && (
+				<StyledText className="text-brutalist-red font-sans-bold mt-1 text-sm">
+					{error}
 				</StyledText>
+			)}
 
-				<Ionicons
-					name={isOpen ? 'chevron-up' : 'chevron-down'}
-					size={22}
-					color="black"
-				/>
-			</Pressable>
-
-			{isOpen && (
-				<View className="border-foreground mt-2 overflow-hidden rounded-2xl border-2 bg-white">
-					
-
+			<BottomSheet
+				isOpen={isOpen}
+				onClose={() => setIsOpen(false)}
+				title={label || 'Seleccionar opción'}
+			>
+				<View className="gap-2 py-2">
 					{options.map((option) => {
 						const isSelected = value?.value === option.value;
 
@@ -73,31 +109,36 @@ export function Select({
 									onChange(option);
 									setIsOpen(false);
 								}}
-								className={`flex-row items-center gap-3 px-4 py-3 ${
-									isSelected ? 'bg-zinc-100' : 'bg-white'
-								}`}
+								className={cn(
+									'flex-row items-center justify-between rounded-xl border-2 border-transparent p-4',
+									isSelected
+										? 'bg-primary border-outline'
+										: 'bg-surface-field-focus',
+								)}
 							>
-								<View className="w-5">
-									{isSelected && (
-										<Ionicons
-											name="checkmark"
-											size={18}
-											color="black"
-										/>
-									)}
-								</View>
-
 								<StyledText
-									variant="body"
-									className="text-foreground"
+									variant="bodyBold"
+									className={
+										isSelected
+											? 'text-white'
+											: 'text-on-surface'
+									}
 								>
 									{option.label}
 								</StyledText>
+
+								{isSelected && (
+									<Ionicons
+										name="checkmark-circle"
+										size={22}
+										color="white"
+									/>
+								)}
 							</Pressable>
 						);
 					})}
 				</View>
-			)}
+			</BottomSheet>
 		</View>
 	);
 }

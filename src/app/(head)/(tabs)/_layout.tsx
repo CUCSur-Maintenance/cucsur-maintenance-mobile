@@ -6,7 +6,7 @@ import { View } from 'react-native';
 
 export default function HeadTabsLayout() {
 	return (
-		<View className="bg-screen flex-1">
+		<View className="bg-surface flex-1">
 			<DotBackground />
 			<TopAppBar />
 			<Tabs

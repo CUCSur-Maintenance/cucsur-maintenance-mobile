@@ -19,7 +19,7 @@ export function CustomTabBar({
 
 	return (
 		<View
-			className="flex-row bg-white px-4 shadow-[0_-4px_10px_rgba(0,0,0,0.05)] dark:border-white dark:bg-zinc-900"
+			className="bg-surface-container flex-row px-4 shadow-[0_-4px_10px_rgba(0,0,0,0.05)]"
 			style={[
 				styles.tabBar,
 				{

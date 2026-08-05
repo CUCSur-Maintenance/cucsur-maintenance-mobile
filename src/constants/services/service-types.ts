@@ -33,7 +33,7 @@ export const serviceTypes: ServiceType[] = [
 	{
 		id: 'material',
 		label: 'Materiales',
-		value: 'MATERIAL',
+		value: 'SUPPLIES',
 		icon: 'cube-outline',
 		subcategories: [
 			'Papel',
@@ -45,13 +45,8 @@ export const serviceTypes: ServiceType[] = [
 	{
 		id: 'furniture',
 		label: 'Mobiliario',
-		value: 'FURNITURE',
+		value: 'FURNITURE_LOAN',
 		icon: 'bed-outline',
-		subcategories: [
-			'Sillas',
-			'Mesas',
-			'Pizarrón',
-			'Proyector',
-		],
+		subcategories: ['Sillas', 'Mesas', 'Pizarrón', 'Proyector'],
 	},
 ];
