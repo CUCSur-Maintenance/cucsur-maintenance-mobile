@@ -6,6 +6,26 @@ export type ApiDepartmentSummary = {
 	name: string;
 };
 
+export type ApiDepartment = {
+	id: string;
+	name: string;
+	isPublic: boolean;
+	enrollmentCode: string | null;
+	requiresApproval: boolean;
+	createdAt: string;
+	head: {
+		id: string;
+		name: string;
+		email: string;
+		role: string;
+		avatar?: AvatarConfig | null;
+	} | null;
+	_count: {
+		members: number;
+		reports: number;
+	};
+};
+
 export type ApiDepartmentsListResponse = {
 	data: {
 		id: string;
@@ -23,4 +43,15 @@ export type ApiDepartmentsListResponse = {
 		};
 	}[];
 	meta: PaginationMeta;
+};
+
+// ==========================================
+// update
+// ==========================================
+export type ApiUpdateDepartmentRequest = {
+	name: string;
+	isPublic?: boolean;
+	enrollmentCode?: string;
+	headUserId?: string;
+	requiresApproval?: boolean;
 };

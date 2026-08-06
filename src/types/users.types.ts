@@ -20,7 +20,6 @@ export type ApiUser = {
 	role: Role;
 	isActive: boolean;
 	avatar?: AvatarConfig | null;
-	departmentId?: string | null;
 	specialty: string | null;
 	department: {
 		id: string;

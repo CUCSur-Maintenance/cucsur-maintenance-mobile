@@ -95,7 +95,7 @@ interface ReportsListParams {
 	type?: ReportType;
 	status?: ReportStatus | string;
 	faultType?: FaultType;
-	servicesType?: ServiceType;
+	serviceType?: ServiceType;
 	sede?: Campus;
 	priority?: Priority;
 	impact?: ImpactLevel;
@@ -108,12 +108,16 @@ export function useListReports(
 		type: ReportType.FAULT,
 	},
 ) {
+	const queryParams = params.serviceType
+		? { ...params, type: ReportType.SERVICE_REQUEST }
+		: params;
+
 	return useQuery({
-		queryKey: reportKeys.list(params),
+		queryKey: reportKeys.list(queryParams),
 		queryFn: async () => {
 			const { data } = await api.get<ApiReportsResponse>(
 				'/reports/list',
-				{ params },
+				{ params: queryParams },
 			);
 			return data;
 		},

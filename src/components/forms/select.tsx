@@ -55,7 +55,7 @@ export function Select({
 				<Pressable
 					onPress={() => setIsOpen(true)}
 					className={cn(
-						'bg-surface-container border-outline -translate-x-0.5 -translate-y-0.5 flex-row items-center justify-between rounded-xl border-2 px-4 py-4',
+						'bg-surface-container-high border-outline -translate-x-0.5 -translate-y-0.5 flex-row items-center justify-between rounded-xl border-2 px-4 py-4',
 						hasError && 'border-brutalist-red',
 					)}
 				>
@@ -64,7 +64,7 @@ export function Select({
 							<Ionicons
 								name={iconName}
 								size={20}
-								color={colors.foreground}
+								color={colors.onSurface}
 							/>
 						)}
 						<StyledText
@@ -82,7 +82,7 @@ export function Select({
 					<Ionicons
 						name="chevron-down"
 						size={22}
-						color={colors.foreground}
+						color={colors.onSurface}
 					/>
 				</Pressable>
 			</View>
