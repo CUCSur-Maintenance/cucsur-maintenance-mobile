@@ -31,6 +31,21 @@ export default function TechnicianTabsLayout() {
 						tabBarIcon: 'time' as any,
 					}}
 				/>
+				<Tabs.Screen
+					name="new-fault"
+					options={{
+						title: 'Falla',
+						tabBarIcon: 'hammer' as any,
+					}}
+				/>
+
+				<Tabs.Screen
+					name="new-service"
+					options={{
+						title: 'Servicio',
+						tabBarIcon: 'document-text' as any,
+					}}
+				/>
 			</Tabs>
 		</View>
 	);
