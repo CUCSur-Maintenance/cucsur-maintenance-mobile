@@ -1,9 +1,4 @@
-import {
-	fontSizes,
-	fonts,
-	spacing,
-	ThemeColors,
-} from '@/constants/theme';
+import { fontSizes, fonts, spacing, ThemeColors } from '@/constants/theme';
 import { useStyles } from '@/hooks/use-theme';
 import { cn } from '@/lib/utils';
 import { memo } from 'react';

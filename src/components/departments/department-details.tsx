@@ -45,9 +45,8 @@ export function DepartmentDetails({ department }: DepartmentDetailsProps) {
 	const sharedStyles = useStyles((c) => createSharedStyles(c));
 	const [isEditing, setIsEditing] = useState(false);
 
-	const visibilityConfig = DEPARTMENT_VISIBILITY_CONFIG[
-		department.isPublic ? 'true' : 'false'
-	];
+	const visibilityConfig =
+		DEPARTMENT_VISIBILITY_CONFIG[department.isPublic ? 'true' : 'false'];
 
 	const updateDepartmentMutation = useUpdateDepartment(department.id);
 
@@ -228,7 +227,9 @@ export function DepartmentDetails({ department }: DepartmentDetailsProps) {
 								<Controller
 									control={control}
 									name="enrollmentCode"
-									render={({ field: { onChange, value } }) => (
+									render={({
+										field: { onChange, value },
+									}) => (
 										<Input
 											hasError={!!errors.enrollmentCode}
 										>
@@ -374,9 +375,7 @@ export function DepartmentDetails({ department }: DepartmentDetailsProps) {
 									¿Requiere aprobación?
 								</StyledText>
 								<StyledText variant="bodyMedium">
-									{department.requiresApproval
-										? 'Sí'
-										: 'No'}
+									{department.requiresApproval ? 'Sí' : 'No'}
 								</StyledText>
 							</View>
 						</View>
@@ -407,8 +406,16 @@ export function DepartmentDetailsSkeleton() {
 					<View style={styles.additionalInfoItem}>
 						<Skeleton width={48} height={48} borderRadius={24} />
 						<View style={{ gap: spacing.sp0_5 }}>
-							<Skeleton width={140} height={16} borderRadius={4} />
-							<Skeleton width={180} height={14} borderRadius={4} />
+							<Skeleton
+								width={140}
+								height={16}
+								borderRadius={4}
+							/>
+							<Skeleton
+								width={180}
+								height={14}
+								borderRadius={4}
+							/>
 						</View>
 					</View>
 					<View style={styles.additionalInfoItem}>

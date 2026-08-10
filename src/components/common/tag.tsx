@@ -34,10 +34,7 @@ export function Tag({
 			style={[sharedStyles.tag, { backgroundColor: bg }, style]}
 		>
 			{icon && <Ionicons name={icon} size={14} color={fg} />}
-			<StyledText
-				variant="captionSemiBold"
-				style={{ color: fg }}
-			>
+			<StyledText variant="captionSemiBold" style={{ color: fg }}>
 				{label}
 			</StyledText>
 		</View>

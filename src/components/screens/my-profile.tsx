@@ -145,9 +145,7 @@ export default function MyProfileScreen() {
 							shadowOffset={2}
 						/>
 						<View style={styles.nameContainer}>
-							<StyledText variant="h3">
-								{user?.name}
-							</StyledText>
+							<StyledText variant="h3">{user?.name}</StyledText>
 							<StyledText variant="caption" muted>
 								{user?.email}
 							</StyledText>
@@ -193,10 +191,7 @@ export default function MyProfileScreen() {
 						<View style={styles.additionalInfo}>
 							{/* department */}
 							<View style={styles.additionalInfoItem}>
-								<Ionicons
-									name="business-outline"
-									size={24}
-								/>
+								<Ionicons name="business-outline" size={24} />
 								<StyledText variant="label">
 									{user?.department?.name ||
 										'Sin Departamento'}
@@ -216,10 +211,7 @@ export default function MyProfileScreen() {
 						{isEditing ? (
 							<>
 								<View style={styles.cardHeaderRow}>
-									<Ionicons
-										name="person-outline"
-										size={20}
-									/>
+									<Ionicons name="person-outline" size={20} />
 									<StyledText variant="h3">
 										Información de la Cuenta
 									</StyledText>
@@ -318,9 +310,7 @@ export default function MyProfileScreen() {
 												placeholder="Opcional (mínimo 8 caracteres)"
 												value={value}
 												onChangeText={onChange}
-												error={
-													errors.password?.message
-												}
+												error={errors.password?.message}
 											/>
 										)}
 									/>
@@ -403,10 +393,7 @@ export default function MyProfileScreen() {
 								</Button>
 
 								<View style={styles.cardHeaderRow}>
-									<Ionicons
-										name="person-outline"
-										size={20}
-									/>
+									<Ionicons name="person-outline" size={20} />
 									<StyledText variant="h3">
 										Información de la Cuenta
 									</StyledText>
@@ -414,10 +401,7 @@ export default function MyProfileScreen() {
 
 								{/* name */}
 								<View style={styles.infoField}>
-									<StyledText
-										variant="captionBold"
-										muted
-									>
+									<StyledText variant="captionBold" muted>
 										Nombre
 									</StyledText>
 									<StyledText variant="bodyMedium">
@@ -427,10 +411,7 @@ export default function MyProfileScreen() {
 
 								{/* email */}
 								<View style={styles.infoField}>
-									<StyledText
-										variant="captionBold"
-										muted
-									>
+									<StyledText variant="captionBold" muted>
 										Correo
 									</StyledText>
 									<StyledText variant="bodyMedium">
@@ -440,10 +421,7 @@ export default function MyProfileScreen() {
 
 								{/* password */}
 								<View style={styles.infoField}>
-									<StyledText
-										variant="captionBold"
-										muted
-									>
+									<StyledText variant="captionBold" muted>
 										Contraseña
 									</StyledText>
 									<StyledText variant="bodyMedium">

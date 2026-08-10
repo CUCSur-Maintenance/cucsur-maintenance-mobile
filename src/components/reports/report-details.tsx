@@ -1,6 +1,10 @@
 import { rounded, spacing, ThemeColors } from '@/constants/theme';
 import { useHaptics } from '@/hooks/use-haptics';
-import { useAssignReport, useReportTransition } from '@/hooks/use-reports';
+import {
+	useAddWorkLog,
+	useAssignReport,
+	useReportTransition,
+} from '@/hooks/use-reports';
 import { useStyles, useThemeColors } from '@/hooks/use-theme';
 import { formatReportDate } from '@/lib/utils';
 import { useAuthStore } from '@/stores/use-auth-store';
@@ -35,6 +39,7 @@ import Skeleton from '../common/skeleton';
 import StyledText from '../common/styled-text';
 import { TabSwitcher } from '../common/tab-switcher';
 import { Tag } from '../common/tag';
+import AddWorkLogSheet from './add-work-log-sheet';
 import AssignTechnicianSheet from './assign-technician-sheet';
 import TransitionSheet, {
 	ReportTransitionAction,
@@ -102,6 +107,7 @@ export default function ReportDetails({ report }: ReportDetailsProps) {
 
 	const transitionMutation = useReportTransition(report.id);
 	const assignMutation = useAssignReport(report.id);
+	const workLogMutation = useAddWorkLog(report.id);
 	const role = user?.role;
 	const isManager = role === Role.MANAGER;
 	const isHead = role === Role.DEPARTMENT_HEAD;
@@ -135,6 +141,7 @@ export default function ReportDetails({ report }: ReportDetailsProps) {
 	const [transitionAction, setTransitionAction] =
 		useState<ReportTransitionAction | null>(null);
 	const [isAssignSheetOpen, setIsAssignSheetOpen] = useState(false);
+	const [isWorkLogSheetOpen, setIsWorkLogSheetOpen] = useState(false);
 
 	const canAssign = report.assignedToId
 		? false
@@ -163,6 +170,15 @@ export default function ReportDetails({ report }: ReportDetailsProps) {
 				onSuccess: () => setIsAssignSheetOpen(false),
 			},
 		);
+	};
+
+	const handleConfirmWorkLog = (payload: {
+		comment: string;
+		requiresManagerAttention: boolean;
+	}) => {
+		workLogMutation.mutate(payload, {
+			onSuccess: () => setIsWorkLogSheetOpen(false),
+		});
 	};
 
 	// ====================================================================================
@@ -597,22 +613,43 @@ export default function ReportDetails({ report }: ReportDetailsProps) {
 				</View>
 			)}
 
-			<TabSwitcher
-				value={activeTab}
-				onValueChange={setActiveTab}
-				style={{ marginInline: 'auto', marginTop: spacing.sp4 }}
-			>
-				<TabSwitcher.Tab
-					value="history"
-					label="Historial"
-					icon="git-branch-outline"
+			{user?.role === Role.MANAGER || user?.role === Role.TECHNICIAN ? (
+				<TabSwitcher
+					value={activeTab}
+					onValueChange={setActiveTab}
+					style={{ marginInline: 'auto', marginTop: spacing.sp4 }}
+				>
+					<TabSwitcher.Tab
+						value="history"
+						label="Historial"
+						icon="git-branch-outline"
+					/>
+					<TabSwitcher.Tab
+						value="worklogs"
+						label="Bitácora"
+						icon="journal-outline"
+					/>
+				</TabSwitcher>
+			) : (
+				<SectionTitle
+					title={activeTab === 'history' ? 'Historial' : 'Bitácora'}
+					indicatorStyle={{
+						backgroundColor: STATUS_CONFIG[report.status].color,
+					}}
 				/>
-				<TabSwitcher.Tab
-					value="worklogs"
-					label="Bitácora"
-					icon="journal-outline"
-				/>
-			</TabSwitcher>
+			)}
+
+			{activeTab !== 'history' && user?.role === Role.TECHNICIAN && (
+				<Button
+					style={{ alignSelf: 'flex-end', marginTop: spacing.sp6 }}
+					onPress={() => setIsWorkLogSheetOpen(true)}
+					variant="secondary"
+				>
+					<Button.Text className="uppercase">
+						Agregar Comentario
+					</Button.Text>
+				</Button>
+			)}
 
 			{activeTab === 'history' ? (
 				report.statusHistory && report.statusHistory.length > 0 ? (
@@ -733,13 +770,6 @@ export default function ReportDetails({ report }: ReportDetailsProps) {
 						title="Sin comentarios"
 						description="Aún no hay comentarios de trabajo registrados para este reporte."
 					/>
-					{user?.role === Role.TECHNICIAN && (
-						<Button>
-							<Button.Text className="uppercase">
-								Agregar Comentario
-							</Button.Text>
-						</Button>
-					)}
 				</>
 			)}
 
@@ -751,12 +781,23 @@ export default function ReportDetails({ report }: ReportDetailsProps) {
 				onConfirm={handleConfirmTransition}
 			/>
 
-			<AssignTechnicianSheet
-				isOpen={isAssignSheetOpen}
-				isPending={assignMutation.isPending}
-				onClose={() => setIsAssignSheetOpen(false)}
-				onConfirm={handleConfirmAssign}
-			/>
+			{user?.role === Role.MANAGER && (
+				<AssignTechnicianSheet
+					isOpen={isAssignSheetOpen}
+					isPending={assignMutation.isPending}
+					onClose={() => setIsAssignSheetOpen(false)}
+					onConfirm={handleConfirmAssign}
+				/>
+			)}
+
+			{user?.role === Role.TECHNICIAN && (
+				<AddWorkLogSheet
+					isOpen={isWorkLogSheetOpen}
+					isPending={workLogMutation.isPending}
+					onClose={() => setIsWorkLogSheetOpen(false)}
+					onConfirm={handleConfirmWorkLog}
+				/>
+			)}
 		</View>
 	);
 }

@@ -153,10 +153,12 @@ function TransitionForm({
 			</Input>
 
 			<View style={styles.buttonGroup}>
-				<Button variant="nothing" onPress={onClose} disabled={isPending}>
-					<Button.Text className="uppercase">
-						Volver
-					</Button.Text>
+				<Button
+					variant="nothing"
+					onPress={onClose}
+					disabled={isPending}
+				>
+					<Button.Text className="uppercase">Volver</Button.Text>
 				</Button>
 				<Button
 					variant={config.confirmVariant}
@@ -180,7 +182,11 @@ export default function TransitionSheet({
 	onConfirm,
 }: TransitionSheetProps) {
 	return (
-		<BottomSheet isOpen={isOpen} onClose={onClose} title={TRANSITION_CONFIG[action].title}>
+		<BottomSheet
+			isOpen={isOpen}
+			onClose={onClose}
+			title={TRANSITION_CONFIG[action].title}
+		>
 			<TransitionForm
 				key={action}
 				action={action}

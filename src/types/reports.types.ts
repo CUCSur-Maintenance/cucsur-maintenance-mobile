@@ -47,11 +47,25 @@ export type ApiWorkLogItem = {
 	id: string;
 	comment: string;
 	createdAt: string;
+	requiresManagerAttention?: boolean;
 	technician: {
 		id: string;
 		name: string;
 		avatar: AvatarConfig | string | null;
 	};
+};
+
+// ==========================================
+// work logs (create)
+// ==========================================
+export type ApiCreateWorkLogRequest = {
+	comment: string;
+	requiresManagerAttention?: boolean;
+};
+
+export type ApiCreateWorkLogResponse = {
+	success: boolean;
+	id: string;
 };
 
 export type ApiReport = {

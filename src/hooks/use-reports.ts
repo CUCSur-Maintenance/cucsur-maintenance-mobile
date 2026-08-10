@@ -11,6 +11,8 @@ import {
 import type {
 	ApiCreateReportRequest,
 	ApiCreateReportResponse,
+	ApiCreateWorkLogRequest,
+	ApiCreateWorkLogResponse,
 	ApiReport,
 	ApiReportsResponse,
 } from '@/types/reports.types';
@@ -181,6 +183,32 @@ export function useReportTransition(id: string) {
 		},
 		meta: {
 			errorMessage: 'No se pudo actualizar el reporte.',
+		},
+	});
+}
+
+/**
+ * Agrega un registro de trabajo (work log) a un reporte.
+ */
+export function useAddWorkLog(id: string) {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: async (
+			payload: ApiCreateWorkLogRequest,
+		): Promise<ApiCreateWorkLogResponse> => {
+			const { data } = await api.post<ApiCreateWorkLogResponse>(
+				`/reports/${id}/logs`,
+				payload,
+			);
+			return data;
+		},
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: reportKeys.view(id) });
+			queryClient.invalidateQueries({ queryKey: reportKeys.all });
+		},
+		meta: {
+			errorMessage: 'No se pudo agregar el registro de trabajo.',
 		},
 	});
 }

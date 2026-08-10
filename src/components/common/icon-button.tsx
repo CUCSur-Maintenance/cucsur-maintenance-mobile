@@ -87,10 +87,7 @@ const VARIANT_BG_CLASS: Record<IconButtonVariant, string> = {
 };
 
 // Color de primer plano por variante
-function getVariantColor(
-	variant: IconButtonVariant,
-	colors: ThemeColors,
-) {
+function getVariantColor(variant: IconButtonVariant, colors: ThemeColors) {
 	if (
 		variant === 'outline' ||
 		variant === 'ghost' ||
@@ -174,8 +171,15 @@ function IconButtonRoot({
 		<IconButtonContext.Provider value={{ variant, size, disabled }}>
 			<GestureDetector gesture={tap}>
 				<Animated.View
-					className={cn('relative', disabled && 'opacity-50', className)}
-					style={[{ width: resolvedSize, height: resolvedSize }, style]}
+					className={cn(
+						'relative',
+						disabled && 'opacity-50',
+						className,
+					)}
+					style={[
+						{ width: resolvedSize, height: resolvedSize },
+						style,
+					]}
 					{...props}
 				>
 					{/* Bloque de sombra */}
@@ -230,13 +234,7 @@ function IconButtonIcon({
 	const resolvedSize = size ?? ICON_BUTTON_SIZES[btnSize] * 0.4;
 	const resolvedColor = color ?? getVariantColor(variant, colors);
 
-	return (
-		<Ionicons
-			name={name}
-			size={resolvedSize}
-			color={resolvedColor}
-		/>
-	);
+	return <Ionicons name={name} size={resolvedSize} color={resolvedColor} />;
 }
 
 // IconButtonLabel =============================================================

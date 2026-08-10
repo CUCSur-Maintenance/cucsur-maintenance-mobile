@@ -1,4 +1,5 @@
 import { EmptyState } from '@/components/common/empty-state';
+import { PullToRefresh } from '@/components/common/pull-to-refresh';
 import { DotBackground } from '@/components/ui/dot-background';
 import KeyboardAvoidingView from '@/components/ui/keyboard-avoiding-view';
 import TopAppBar from '@/components/ui/top-app-bar';
@@ -22,7 +23,16 @@ export default function ReportDetailsScreen() {
 	// fetch
 	// ==========================================
 	const { id } = useLocalSearchParams<{ id: string }>();
-	const { data: report, isLoading } = useViewReport(id);
+	const {
+		data: report,
+		isLoading,
+		refetch: refetchReport,
+		isRefetching: isReportRefetching,
+	} = useViewReport(id);
+
+	const handleRefresh = async () => {
+		await refetchReport();
+	};
 
 	// ====================================================================================
 	// RENDER
@@ -32,18 +42,23 @@ export default function ReportDetailsScreen() {
 			<DotBackground />
 			<TopAppBar />
 			<KeyboardAvoidingView style={{ flex: 1 }}>
-				<ScrollView
-					contentContainerStyle={screenStyles.screen}
-					showsHorizontalScrollIndicator={false}
+				<PullToRefresh
+					refreshing={isReportRefetching}
+					onRefresh={handleRefresh}
 				>
-					{isLoading ? (
-						<ReportDetailsSkeleton />
-					) : report ? (
-						<ReportDetails report={report} />
-					) : (
-						<EmptyState title="Reporte no encontrado" />
-					)}
-				</ScrollView>
+					<ScrollView
+						contentContainerStyle={screenStyles.screen}
+						showsHorizontalScrollIndicator={false}
+					>
+						{isLoading ? (
+							<ReportDetailsSkeleton />
+						) : report ? (
+							<ReportDetails report={report} />
+						) : (
+							<EmptyState title="Reporte no encontrado" />
+						)}
+					</ScrollView>
+				</PullToRefresh>
 			</KeyboardAvoidingView>
 		</View>
 	);
