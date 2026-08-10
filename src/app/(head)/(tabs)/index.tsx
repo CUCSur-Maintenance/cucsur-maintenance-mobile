@@ -1,20 +1,418 @@
+import { Button } from '@/components/common/button';
+import Avatar from '@/components/common/avatar';
+import { EmptyState } from '@/components/common/empty-state';
+import { FilterChip, FilterChipRow } from '@/components/common/filter-chip';
+import { Pagination } from '@/components/common/pagination';
+import { PullToRefresh } from '@/components/common/pull-to-refresh';
+import SectionTitle from '@/components/common/section-title';
+import StatCard from '@/components/common/stat-card';
 import StyledText from '@/components/common/styled-text';
-import { ScrollView } from 'react-native';
+import ReportCard, {
+	ReportCardListSkeleton,
+} from '@/components/reports/report-card';
+import type { ThemeColors } from '@/constants/theme';
+import { useListReports } from '@/hooks/use-reports';
+import { useFaultsStats } from '@/hooks/use-stats';
+import { spacing, useStyles } from '@/hooks/use-theme';
+import { useAuthStore } from '@/stores/use-auth-store';
+import { createScreenStyles, createSharedStyles } from '@/styles/common';
+import {
+	FaultType,
+	ImpactLevel,
+	ReportStatus,
+	ReportType,
+	ServiceType,
+} from '@/types/domain.types';
+import { ApiHeadReportsStats } from '@/types/stats.types';
+import {
+	FAULT_TYPE_CONFIG,
+	IMPACT_CONFIG,
+	SERVICE_TYPE_CONFIG,
+	STATUS_CONFIG,
+} from '@/utils/labels';
+import { Ionicons } from '@expo/vector-icons';
+import { useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function HeadHome() {
-	const insets = useSafeAreaInsets();
+	const user = useAuthStore((state) => state.user);
 
+	// ==========================================
+	// styles
+	// ==========================================
+	const insets = useSafeAreaInsets();
+	const screenStyles = useStyles(() => createScreenStyles(insets));
+	const sharedStyles = useStyles((c) => createSharedStyles(c));
+	const styles = useStyles((c) => createStyles(c));
+
+	// ==========================================
+	// fetch set up
+	// ==========================================
+	const [page, setPage] = useState(1);
+	const [selectedReportType, setSelectedReportType] = useState<ReportType>(
+		ReportType.FAULT,
+	);
+	const [selectedStatus, setSelectedStatus] = useState<
+		ReportStatus | undefined
+	>(undefined);
+	const [selectedFaultType, setSelectedFaultType] = useState<
+		FaultType | undefined
+	>(undefined);
+	const [selectedServiceType, setSelectedServiceType] = useState<
+		ServiceType | undefined
+	>(undefined);
+	const [selectedImpact, setSelectedImpact] = useState<
+		ImpactLevel | undefined
+	>(undefined);
+
+	// ==========================================
+	// handlers
+	// ==========================================
+	function handleReportTypeFilter(type: ReportType) {
+		if (type === selectedReportType) return;
+		setSelectedReportType(type);
+		setSelectedFaultType(undefined);
+		setSelectedServiceType(undefined);
+		setSelectedImpact(undefined);
+		setPage(1);
+	}
+
+	function handleStatusFilter(status: ReportStatus) {
+		setSelectedStatus(selectedStatus === status ? undefined : status);
+		setPage(1);
+	}
+
+	function handleFaultTypeFilter(faultType: FaultType) {
+		setSelectedFaultType(
+			selectedFaultType === faultType ? undefined : faultType,
+		);
+		setPage(1);
+	}
+
+	function handleServiceTypeFilter(serviceType: ServiceType) {
+		setSelectedServiceType(
+			selectedServiceType === serviceType ? undefined : serviceType,
+		);
+		setPage(1);
+	}
+
+	function handleImpactFilter(impact: ImpactLevel) {
+		setSelectedImpact(selectedImpact === impact ? undefined : impact);
+		setPage(1);
+	}
+
+	function handleClearFilters() {
+		setSelectedStatus(undefined);
+		setSelectedFaultType(undefined);
+		setSelectedServiceType(undefined);
+		setSelectedImpact(undefined);
+		setPage(1);
+	}
+
+	const hasActiveFilters = Boolean(
+		selectedStatus !== undefined ||
+		selectedFaultType !== undefined ||
+		selectedServiceType !== undefined ||
+		selectedImpact !== undefined,
+	);
+
+	// ==========================================
+	// fetch
+	// ==========================================
+	const {
+		data,
+		isLoading: isReportsLoading,
+		refetch: refetchReports,
+		isRefetching: isReportsRefetching,
+	} = useListReports({
+		page,
+		type: selectedReportType,
+		status: selectedStatus,
+		faultType: selectedFaultType,
+		serviceType: selectedServiceType,
+		impact: selectedImpact,
+	});
+
+	const reports = data?.data ?? [];
+	const meta = data?.meta;
+
+	const {
+		data: stats,
+		isLoading: isStatsLoading,
+		refetch: refetchStats,
+	} = useFaultsStats<ApiHeadReportsStats>();
+
+	const handleRefresh = async () => {
+		await Promise.all([refetchReports(), refetchStats()]);
+	};
+
+	// ====================================================================================
+	// RENDER
+	// ====================================================================================
 	return (
-		<ScrollView
-			contentContainerStyle={{
-				paddingTop: insets.top + 72,
-				paddingBottom: insets.bottom + 100,
-				paddingHorizontal: 20,
-				gap: 24,
-			}}
+		<PullToRefresh
+			refreshing={isReportsRefetching}
+			onRefresh={handleRefresh}
 		>
-			<StyledText variant="h1">Panel de Jefe</StyledText>
-		</ScrollView>
+			<ScrollView
+				contentContainerStyle={screenStyles.screen}
+				showsVerticalScrollIndicator={false}
+			>
+				{/* header */}
+				<View>
+					<View style={styles.avatarContainer}>
+						<Avatar
+							config={user?.avatar}
+							size={100}
+							shadowOffset={2}
+						/>
+					</View>
+					<StyledText style={styles.greeting} variant="super">
+						Hola, {user?.name.split(' ')[0] || 'Usuario'}
+					</StyledText>
+					<StyledText
+						style={sharedStyles.subtitle}
+						variant="bodySemiBold"
+						muted
+					>
+						Aquí esta tu resumen.
+					</StyledText>
+				</View>
+
+				{/* Stats */}
+				<View style={styles.statsGrid}>
+					<View style={styles.statsRow}>
+						<StatCard
+							label="Totales"
+							value={stats?.total || 0}
+							iconName="bar-chart"
+							boxClassName="bg-primary"
+							className="shadow-sm"
+							isLoading={isStatsLoading}
+						/>
+						<StatCard
+							label="En atención"
+							value={stats?.inProgress || 0}
+							iconName="play-circle"
+							boxClassName="bg-brutalist-purple"
+							className="shadow-sm"
+							isLoading={isStatsLoading}
+						/>
+					</View>
+					<View style={styles.statsRow}>
+						<StatCard
+							label="Pendientes"
+							value={stats?.pending || 0}
+							iconName="hourglass"
+							boxClassName="bg-brutalist-orange"
+							className="shadow-sm"
+							isLoading={isStatsLoading}
+						/>
+						<StatCard
+							label="Resueltos"
+							value={stats?.resolved || 0}
+							iconName="checkmark-done"
+							boxClassName="bg-brutalist-green"
+							className="shadow-sm"
+							isLoading={isStatsLoading}
+						/>
+					</View>
+				</View>
+
+				<SectionTitle
+					title="Reportes del Departamento"
+					subtitle="Aquí puedes ver todos los reportes y su estado actual."
+					indicatorClassName="bg-primary"
+				/>
+
+				{/* Filter Section */}
+				<View style={sharedStyles.filterSection}>
+					<FilterChipRow label="Estado:">
+						{(Object.keys(STATUS_CONFIG) as ReportStatus[]).map(
+							(s) => (
+								<FilterChip
+									key={s}
+									label={STATUS_CONFIG[s].label}
+									color={STATUS_CONFIG[s].color}
+									textColor={STATUS_CONFIG[s].textColor}
+									isSelected={selectedStatus === s}
+									onPress={() => handleStatusFilter(s)}
+								/>
+							),
+						)}
+					</FilterChipRow>
+
+					<FilterChipRow label="Tipo:">
+						<FilterChip
+							label="Fallas"
+							isSelected={selectedReportType === ReportType.FAULT}
+							onPress={() =>
+								handleReportTypeFilter(ReportType.FAULT)
+							}
+						/>
+						<FilterChip
+							label="Servicios"
+							isSelected={
+								selectedReportType ===
+								ReportType.SERVICE_REQUEST
+							}
+							onPress={() =>
+								handleReportTypeFilter(
+									ReportType.SERVICE_REQUEST,
+								)
+							}
+						/>
+					</FilterChipRow>
+
+					{selectedReportType === ReportType.FAULT ? (
+						<>
+							<FilterChipRow label="Categoría:">
+								{(
+									Object.keys(
+										FAULT_TYPE_CONFIG,
+									) as FaultType[]
+								).map((f) => (
+									<FilterChip
+										key={f}
+										label={FAULT_TYPE_CONFIG[f].label}
+										icon={FAULT_TYPE_CONFIG[f].icon}
+										color={FAULT_TYPE_CONFIG[f].color}
+										textColor={
+											FAULT_TYPE_CONFIG[f].textColor
+										}
+										isSelected={selectedFaultType === f}
+										onPress={() => handleFaultTypeFilter(f)}
+									/>
+								))}
+							</FilterChipRow>
+
+							<FilterChipRow label="Impacto:">
+								{(
+									Object.keys(IMPACT_CONFIG) as ImpactLevel[]
+								).map((i) => (
+									<FilterChip
+										key={i}
+										label={IMPACT_CONFIG[i].label}
+										color={IMPACT_CONFIG[i].color}
+										textColor={IMPACT_CONFIG[i].textColor}
+										isSelected={selectedImpact === i}
+										onPress={() => handleImpactFilter(i)}
+									/>
+								))}
+							</FilterChipRow>
+						</>
+					) : (
+						<FilterChipRow label="Servicio:">
+							{(
+								Object.keys(
+									SERVICE_TYPE_CONFIG,
+								) as ServiceType[]
+							).map((s) => (
+								<FilterChip
+									key={s}
+									label={SERVICE_TYPE_CONFIG[s].label}
+									icon={SERVICE_TYPE_CONFIG[s].icon}
+									color={SERVICE_TYPE_CONFIG[s].color}
+									textColor={SERVICE_TYPE_CONFIG[s].textColor}
+									isSelected={selectedServiceType === s}
+									onPress={() => handleServiceTypeFilter(s)}
+								/>
+							))}
+						</FilterChipRow>
+					)}
+
+					{hasActiveFilters && (
+						<View style={styles.clearButtonContainer}>
+							<Button
+								className="self-start"
+								onPress={handleClearFilters}
+							>
+								<Button.Icon>
+									<Ionicons
+										name="remove-circle"
+										size={14}
+										color="white"
+									/>
+								</Button.Icon>
+								<Button.Text>Limpiar</Button.Text>
+							</Button>
+						</View>
+					)}
+				</View>
+
+				{/* Reports List */}
+				{isReportsLoading ? (
+					<ReportCardListSkeleton count={4} />
+				) : reports.length === 0 ? (
+					<EmptyState
+						icon="document-text"
+						title={
+							hasActiveFilters ? 'Sin resultados' : 'Sin reportes'
+						}
+						description={
+							hasActiveFilters
+								? 'Intenta ajustando los filtros.'
+								: 'Aún no hay reportes registrados.'
+						}
+					/>
+				) : (
+					<View style={styles.list}>
+						{reports.map((report) => (
+							<ReportCard
+								key={report.id}
+								id={report.id}
+								status={report.status}
+								faultType={report.faultType || undefined}
+								serviceType={report.serviceType || undefined}
+								impact={report.impact}
+								location={report.location}
+								subcategory={report.subcategory}
+								createdAt={report.createdAt}
+								sede={report.sede}
+								type={report.type}
+							/>
+						))}
+					</View>
+				)}
+
+				{meta && meta.lastPage > 1 && (
+					<Pagination
+						page={page}
+						lastPage={meta.lastPage}
+						hasNextPage={meta.hasNextPage}
+						hasPreviousPage={meta.hasPreviousPage}
+						isPending={isReportsLoading}
+						onPageChange={setPage}
+					/>
+				)}
+			</ScrollView>
+		</PullToRefresh>
 	);
 }
+
+const createStyles = (colors: ThemeColors) =>
+	StyleSheet.create({
+		avatarContainer: {
+			alignItems: 'center',
+			paddingVertical: spacing.sp4,
+		},
+		greeting: {
+			marginBottom: spacing.sp1,
+			textAlign: 'center',
+		},
+		statsGrid: {
+			gap: spacing.sp2,
+		},
+		statsRow: {
+			flexDirection: 'row',
+			gap: spacing.sp2,
+		},
+		list: {
+			gap: spacing.sp3,
+		},
+		clearButtonContainer: {
+			paddingInline: spacing.sp4,
+			paddingTop: spacing.sp4,
+		},
+	});

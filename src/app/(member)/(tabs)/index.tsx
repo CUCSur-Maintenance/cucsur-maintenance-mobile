@@ -1,5 +1,5 @@
-import { Button } from '@/components/common/button';
 import Avatar from '@/components/common/avatar';
+import { Button } from '@/components/common/button';
 import { EmptyState } from '@/components/common/empty-state';
 import { FilterChip, FilterChipRow } from '@/components/common/filter-chip';
 import { Pagination } from '@/components/common/pagination';
@@ -130,7 +130,7 @@ export default function MemberHome() {
 		type: selectedReportType,
 		status: selectedStatus,
 		faultType: selectedFaultType,
-		servicesType: selectedServiceType,
+		serviceType: selectedServiceType,
 		impact: selectedImpact,
 	});
 

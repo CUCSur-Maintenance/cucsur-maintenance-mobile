@@ -119,6 +119,9 @@ export const useUpdateUserAccount = (id: string) => {
 			queryClient.invalidateQueries({
 				queryKey: userKeys.view(id),
 			});
+			queryClient.invalidateQueries({
+				queryKey: userKeys.lists(),
+			});
 		},
 		meta: {
 			errorMessage: 'No se pudo actualizar la cuenta del usuario.',

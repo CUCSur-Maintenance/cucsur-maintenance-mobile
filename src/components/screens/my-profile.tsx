@@ -2,6 +2,7 @@ import Avatar from '@/components/common/avatar';
 import { Box } from '@/components/common/box';
 import { Button } from '@/components/common/button';
 import StyledText from '@/components/common/styled-text';
+import { Tag } from '@/components/common/tag';
 import { Input } from '@/components/forms/input';
 import { PasswordInput } from '@/components/forms/password-input';
 import AvatarEditor from '@/components/ui/avatar-editor';
@@ -9,22 +10,35 @@ import { DotBackground } from '@/components/ui/dot-background';
 import KeyboardAvoidingView from '@/components/ui/keyboard-avoiding-view';
 import TopAppBar from '@/components/ui/top-app-bar';
 import { AvatarConfig, DEFAULT_AVATAR } from '@/constants/avatar-config';
+import { brand, spacing, ThemeColors } from '@/constants/theme';
+import { useStyles } from '@/hooks/use-theme';
 import { useUpdateMyAvatar, useUpdateMyProfile } from '@/hooks/use-users';
-import { cn, formatJoinDate } from '@/lib/utils';
+import { formatJoinDate } from '@/lib/utils';
 import { MyProfileFormValues, myProfileSchema } from '@/schemas/users.zod';
 import { useAuthStore } from '@/stores/use-auth-store';
 import { Role, TechnicianSpecialty } from '@/types/domain.types';
 import { ApiUpdateProfileRequest } from '@/types/users.types';
 import { ROLE_CONFIG, TECHNICIAN_SPECIALTY_CONFIG } from '@/utils/labels';
+import { createScreenStyles, createSharedStyles } from '@/styles/common';
 import { Ionicons } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function MyProfileScreen() {
+	// ==========================================
+	// styles
+	// ==========================================
 	const insets = useSafeAreaInsets();
+	const styles = useStyles((c) => createStyles(c));
+	const sharedStyles = useStyles((c) => createSharedStyles(c));
+	const screenStyles = useStyles(() => createScreenStyles(insets));
+
+	// ==========================================
+	// computed
+	// ==========================================
 	const user = useAuthStore((state) => state.user);
 
 	// ==========================================
@@ -34,7 +48,7 @@ export default function MyProfileScreen() {
 	const updateAvatarMutation = useUpdateMyAvatar();
 
 	// ==========================================
-	// computed
+	// config
 	// ==========================================
 	const roleConfig = user ? ROLE_CONFIG[user.role] : null;
 	const specialtyConfig =
@@ -113,114 +127,83 @@ export default function MyProfileScreen() {
 	// RENDER
 	// ====================================================================================
 	return (
-		<View className="bg-surface flex-1">
+		<View style={styles.container}>
 			<DotBackground />
 			<TopAppBar />
-			<KeyboardAvoidingView>
+			<KeyboardAvoidingView style={{ flex: 1 }}>
 				<ScrollView
-					className="flex-1"
-					contentContainerStyle={{
-						paddingTop: insets.top + 72,
-						paddingBottom: insets.bottom + 20,
-						paddingHorizontal: 20,
-						gap: 16,
-					}}
+					contentContainerStyle={screenStyles.screen}
+					showsVerticalScrollIndicator={false}
 				>
 					<StyledText variant="super">Mi Perfil</StyledText>
 
 					{/* header */}
-					<View className="card items-center gap-3">
+					<View style={[sharedStyles.card, styles.header]}>
 						<Avatar
 							config={user?.avatar || DEFAULT_AVATAR}
 							size={80}
 							shadowOffset={2}
 						/>
-						<View className="items-center">
-							<StyledText variant="h3">{user?.name}</StyledText>
+						<View style={styles.nameContainer}>
+							<StyledText variant="h3">
+								{user?.name}
+							</StyledText>
 							<StyledText variant="caption" muted>
 								{user?.email}
 							</StyledText>
 						</View>
-						<View className="flex-row flex-wrap gap-1">
-							<View
-								className="tag"
-								style={{
-									backgroundColor: roleConfig?.color,
-								}}
-							>
-								<Ionicons
-									name={roleConfig?.icon}
-									size={12}
-									color={roleConfig?.textColor}
+						<View style={styles.tagsContainer}>
+							{/* ROLE TAG */}
+							{roleConfig && (
+								<Tag
+									label={roleConfig.label}
+									icon={roleConfig.icon}
+									backgroundColor={roleConfig.color}
+									textColor={roleConfig.textColor}
 								/>
-								<StyledText
-									variant="caption"
-									className="font-sans-semibold"
-									style={{
-										color: roleConfig?.textColor,
-									}}
-								>
-									{roleConfig?.label}
-								</StyledText>
-							</View>
-							{specialtyConfig && (
-								<View
-									className="tag"
-									style={{
-										backgroundColor: specialtyConfig.color,
-									}}
-								>
-									<Ionicons
-										name={specialtyConfig.icon}
-										size={12}
-										color={specialtyConfig.textColor}
-									/>
-									<StyledText
-										variant="caption"
-										className="font-sans-semibold"
-										style={{
-											color: specialtyConfig.textColor,
-										}}
-									>
-										{specialtyConfig.label}
-									</StyledText>
-								</View>
 							)}
-							<View
-								className={cn(
-									'tag',
+
+							{/* SPECIALTY TAG */}
+							{specialtyConfig && (
+								<Tag
+									label={specialtyConfig.label}
+									icon={specialtyConfig.icon}
+									backgroundColor={specialtyConfig.color}
+									textColor={specialtyConfig.textColor}
+								/>
+							)}
+
+							{/* STATUS TAG */}
+							<Tag
+								label={user?.isActive ? 'Activo' : 'Inactivo'}
+								backgroundColor={
 									user?.isActive
-										? 'bg-green-200'
-										: 'bg-red-200',
-								)}
-							>
-								<StyledText
-									variant="captionSemiBold"
-									className={
-										user?.isActive
-											? 'text-green-900'
-											: 'text-red-900'
-									}
-								>
-									{user?.isActive ? 'Activo' : 'Inactivo'}
-								</StyledText>
-							</View>
+										? brand.brutalistGreen
+										: brand.brutalistRed
+								}
+								textColor={
+									user?.isActive ? '#14532d' : '#7f1d1d'
+								}
+							/>
 						</View>
 
-						<View className="divider" />
+						<View style={sharedStyles.divider} />
 
 						{/* additional info */}
-						<View className="w-full gap-1">
+						<View style={styles.additionalInfo}>
 							{/* department */}
-							<View className="flex-row items-center gap-2">
-								<Ionicons name="business-outline" size={24} />
+							<View style={styles.additionalInfoItem}>
+								<Ionicons
+									name="business-outline"
+									size={24}
+								/>
 								<StyledText variant="label">
 									{user?.department?.name ||
 										'Sin Departamento'}
 								</StyledText>
 							</View>
 							{/* joined date */}
-							<View className="flex-row items-center gap-2">
+							<View style={styles.additionalInfoItem}>
 								<Ionicons name="calendar-outline" size={24} />
 								<StyledText variant="label">
 									{formatJoinDate(user?.createdAt)}
@@ -229,17 +212,20 @@ export default function MyProfileScreen() {
 						</View>
 					</View>
 
-					<Box contentClassName="py-6 gap-4">
+					<Box contentStyle={styles.infoCardContent}>
 						{isEditing ? (
 							<>
-								<View className="flex-row items-center gap-1">
-									<Ionicons name="person-outline" size={20} />
+								<View style={styles.cardHeaderRow}>
+									<Ionicons
+										name="person-outline"
+										size={20}
+									/>
 									<StyledText variant="h3">
 										Información de la Cuenta
 									</StyledText>
 								</View>
 
-								<View className="gap-2">
+								<View style={styles.fieldsGap}>
 									{/* name field */}
 									<Controller
 										control={control}
@@ -297,7 +283,7 @@ export default function MyProfileScreen() {
 								<StyledText variant="labelBold">
 									Avatar
 								</StyledText>
-								<View className="flex-row items-center gap-4">
+								<View style={styles.avatarRow}>
 									<Avatar config={avatarConfig} size={80} />
 									<Button
 										variant="secondary"
@@ -313,13 +299,13 @@ export default function MyProfileScreen() {
 								</View>
 
 								{/* divider */}
-								<View className="divider-dashed" />
+								<View style={styles.dividerDashed} />
 
 								<StyledText variant="bodyBold">
 									Actualizar Contraseña
 								</StyledText>
 
-								<View className="gap-2">
+								<View style={styles.fieldsGap}>
 									<Controller
 										control={control}
 										name="password"
@@ -332,7 +318,9 @@ export default function MyProfileScreen() {
 												placeholder="Opcional (mínimo 8 caracteres)"
 												value={value}
 												onChangeText={onChange}
-												error={errors.password?.message}
+												error={
+													errors.password?.message
+												}
 											/>
 										)}
 									/>
@@ -358,7 +346,7 @@ export default function MyProfileScreen() {
 								</View>
 
 								{/* buttons group */}
-								<View className="flex-row justify-end gap-2">
+								<View style={styles.buttonGroup}>
 									<Button
 										variant="nothing"
 										onPress={() => setIsEditing(false)}
@@ -399,7 +387,7 @@ export default function MyProfileScreen() {
 						) : (
 							<>
 								<Button
-									className="self-end"
+									style={styles.editBtn}
 									onPress={handleStartEditing}
 								>
 									<Button.Icon>
@@ -414,16 +402,22 @@ export default function MyProfileScreen() {
 									</Button.Text>
 								</Button>
 
-								<View className="flex-row items-center gap-1">
-									<Ionicons name="person-outline" size={20} />
+								<View style={styles.cardHeaderRow}>
+									<Ionicons
+										name="person-outline"
+										size={20}
+									/>
 									<StyledText variant="h3">
 										Información de la Cuenta
 									</StyledText>
 								</View>
 
 								{/* name */}
-								<View>
-									<StyledText variant="captionBold" muted>
+								<View style={styles.infoField}>
+									<StyledText
+										variant="captionBold"
+										muted
+									>
 										Nombre
 									</StyledText>
 									<StyledText variant="bodyMedium">
@@ -432,8 +426,11 @@ export default function MyProfileScreen() {
 								</View>
 
 								{/* email */}
-								<View>
-									<StyledText variant="captionBold" muted>
+								<View style={styles.infoField}>
+									<StyledText
+										variant="captionBold"
+										muted
+									>
 										Correo
 									</StyledText>
 									<StyledText variant="bodyMedium">
@@ -442,8 +439,11 @@ export default function MyProfileScreen() {
 								</View>
 
 								{/* password */}
-								<View>
-									<StyledText variant="captionBold" muted>
+								<View style={styles.infoField}>
+									<StyledText
+										variant="captionBold"
+										muted
+									>
 										Contraseña
 									</StyledText>
 									<StyledText variant="bodyMedium">
@@ -454,7 +454,7 @@ export default function MyProfileScreen() {
 						)}
 
 						{/* bottom decoration */}
-						<View className="bg-brutalist-cyan absolute right-0 bottom-0 left-0 h-1 grow" />
+						<View style={styles.bottomDecoration} />
 					</Box>
 				</ScrollView>
 			</KeyboardAvoidingView>
@@ -468,3 +468,83 @@ export default function MyProfileScreen() {
 		</View>
 	);
 }
+
+const createStyles = (colors: ThemeColors) =>
+	StyleSheet.create({
+		container: {
+			flex: 1,
+			backgroundColor: colors.surface,
+		},
+		header: {
+			alignItems: 'center',
+			gap: spacing.sp3,
+		},
+		nameContainer: {
+			alignItems: 'center',
+			gap: spacing.sp1,
+		},
+		tagsContainer: {
+			flexDirection: 'row',
+			flexWrap: 'wrap',
+			justifyContent: 'center',
+			gap: spacing.sp1,
+		},
+		additionalInfo: {
+			width: '100%',
+			gap: spacing.sp1,
+		},
+		additionalInfoItem: {
+			flexDirection: 'row',
+			alignItems: 'center',
+			gap: spacing.sp2,
+		},
+		// ==========================================
+		// account info styles
+		// ==========================================
+		infoCardContent: {
+			paddingVertical: spacing.sp6,
+			paddingHorizontal: spacing.sp4,
+			gap: spacing.sp4,
+		},
+		editBtn: {
+			alignSelf: 'flex-end',
+		},
+		cardHeaderRow: {
+			flexDirection: 'row',
+			alignItems: 'center',
+			gap: spacing.sp1_5,
+		},
+		infoField: {
+			gap: spacing.sp0_5,
+		},
+		fieldsGap: {
+			gap: spacing.sp2,
+		},
+		avatarRow: {
+			flexDirection: 'row',
+			alignItems: 'center',
+			gap: spacing.sp4,
+		},
+		dividerDashed: {
+			height: 1,
+			width: '100%',
+			borderWidth: 1,
+			borderColor: colors.divider,
+			borderStyle: 'dashed',
+			marginVertical: spacing.sp1,
+		},
+		buttonGroup: {
+			flexDirection: 'row',
+			justifyContent: 'flex-end',
+			gap: spacing.sp2,
+			marginTop: spacing.sp2,
+		},
+		bottomDecoration: {
+			backgroundColor: brand.brutalistCyan,
+			position: 'absolute',
+			right: 0,
+			bottom: 0,
+			left: 0,
+			height: 4,
+		},
+	});

@@ -1,5 +1,5 @@
 import StyledText from '@/components/common/styled-text';
-import { spacing, useStyles } from '@/hooks/use-theme';
+import { fonts, spacing, useStyles } from '@/hooks/use-theme';
 import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -21,7 +21,11 @@ export function EmptyState({
 		<View style={styles.container}>
 			<Ionicons name={icon} size={64} color="#9ca3af" />
 			<View style={styles.messageContainer}>
-				<StyledText variant="h3" style={{ textAlign: 'center' }}>
+				<StyledText
+					variant="h1"
+					style={{ textAlign: 'center', fontFamily: fonts.super }}
+					muted
+				>
 					{title}
 				</StyledText>
 				{description ? (

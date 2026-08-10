@@ -14,7 +14,7 @@ export default function HeadNewReport() {
 				gap: 24,
 			}}
 		>
-			<StyledText variant="h1">Historial de Reportes</StyledText>
+			<StyledText variant="h1">Nuevo Reporte</StyledText>
 		</ScrollView>
 	);
 }

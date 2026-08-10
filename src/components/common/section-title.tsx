@@ -1,6 +1,20 @@
+import {
+	fontSizes,
+	fonts,
+	spacing,
+	ThemeColors,
+} from '@/constants/theme';
+import { useStyles } from '@/hooks/use-theme';
 import { cn } from '@/lib/utils';
 import { memo } from 'react';
-import { View, type ViewProps } from 'react-native';
+import {
+	StyleSheet,
+	View,
+	type StyleProp,
+	type TextStyle,
+	type ViewProps,
+	type ViewStyle,
+} from 'react-native';
 import Animated, { LinearTransition } from 'react-native-reanimated';
 import StyledText from './styled-text';
 
@@ -15,6 +29,12 @@ export interface SectionTitleProps extends ViewProps {
 	titleClassName?: string;
 	/** Clases de Tailwind adicionales para el texto del subtítulo */
 	subtitleClassName?: string;
+	/** Estilo StyleSheet para el indicador vertical */
+	indicatorStyle?: StyleProp<ViewStyle>;
+	/** Estilo StyleSheet adicional para el texto del título */
+	titleStyle?: StyleProp<TextStyle>;
+	/** Estilo StyleSheet adicional para el texto del subtítulo */
+	subtitleStyle?: StyleProp<TextStyle>;
 }
 
 /**
@@ -35,28 +55,32 @@ function SectionTitle({
 	style,
 	titleClassName,
 	subtitleClassName,
+	indicatorStyle,
+	titleStyle,
+	subtitleStyle,
 	className,
 	...props
 }: SectionTitleProps) {
+	const styles = useStyles(createStyles);
+
 	return (
 		<Animated.View
 			layout={LinearTransition.springify()}
-			style={style}
-			className={cn('flex-row items-center gap-2', className)}
+			style={[styles.container, style]}
+			className={className}
 			accessibilityRole="header"
 			{...props}
 		>
 			<View
-				className={cn('h-8 w-1.5 rounded-full', indicatorClassName)}
+				className={cn(indicatorClassName)}
+				style={[styles.indicator, indicatorStyle]}
 			/>
 
-			<View className="flex-1 justify-center">
+			<View style={styles.textContainer}>
 				<StyledText
 					solid
-					className={cn(
-						'font-display-bold text-lg tracking-wide',
-						titleClassName,
-					)}
+					style={[styles.title, titleStyle]}
+					className={titleClassName}
 				>
 					{title}
 				</StyledText>
@@ -64,6 +88,7 @@ function SectionTitle({
 					<StyledText
 						muted
 						variant="captionBold"
+						style={subtitleStyle}
 						className={subtitleClassName}
 					>
 						{subtitle}
@@ -73,5 +98,29 @@ function SectionTitle({
 		</Animated.View>
 	);
 }
+
+const createStyles = (colors: ThemeColors) =>
+	StyleSheet.create({
+		container: {
+			flexDirection: 'row',
+			alignItems: 'center',
+			gap: spacing.sp2,
+		},
+		indicator: {
+			width: spacing.sp1_5,
+			height: spacing.sp8,
+			borderRadius: 999,
+		},
+		textContainer: {
+			flex: 1,
+			justifyContent: 'center',
+		},
+		title: {
+			fontFamily: fonts.displayBold,
+			fontSize: fontSizes.lg.size,
+			lineHeight: fontSizes.lg.lineHeight,
+			letterSpacing: 0.45,
+		},
+	});
 
 export default memo(SectionTitle);

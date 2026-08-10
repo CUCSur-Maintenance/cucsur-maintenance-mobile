@@ -285,9 +285,6 @@ export const ROLE_CONFIG: Record<
 	},
 };
 
-// ==========================================
-// TDDO pass these configs to web
-// ==========================================
 export const DEPARTMENT_VISIBILITY_CONFIG: Record<
 	'true' | 'false',
 	{ label: string; icon: IoniconName; color: string; textColor: string }

@@ -1,4 +1,5 @@
 import Skeleton from '@/components/common/skeleton';
+import { Tag } from '@/components/common/tag';
 import { spacing, ThemeColors } from '@/constants/theme';
 import { useStyles } from '@/hooks/use-theme';
 import { formatReportDate } from '@/lib/utils';
@@ -18,7 +19,6 @@ import {
 	SERVICE_TYPE_CONFIG,
 	STATUS_CONFIG,
 } from '@/utils/labels';
-import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 import { Box } from '../common/box';
 import StyledText from '../common/styled-text';
@@ -113,48 +113,20 @@ export default function ReportCard({
 
 			<View style={commonStyles.rowBetween}>
 				{tagConfig && (
-					<View
-						className="shadow-brutalist-1"
-						style={[
-							sharedStyles.tag,
-							{
-								backgroundColor: tagConfig.color,
-							},
-						]}
-					>
-						<Ionicons
-							name={tagConfig.icon}
-							size={14}
-							color={tagConfig.textColor}
-						/>
-						<StyledText
-							variant="captionSemiBold"
-							style={{
-								color: tagConfig.textColor,
-							}}
-						>
-							{tagConfig.label}
-						</StyledText>
-					</View>
+					<Tag
+						label={tagConfig.label}
+						icon={tagConfig.icon}
+						backgroundColor={tagConfig.color}
+						textColor={tagConfig.textColor}
+					/>
 				)}
 
 				{impactConfig && type === ReportType.FAULT && (
-					<View
-						className="shadow-brutalist-1"
-						style={[
-							sharedStyles.tag,
-							{ backgroundColor: impactConfig.color },
-						]}
-					>
-						<StyledText
-							variant="captionSemiBold"
-							style={{
-								color: impactConfig.textColor,
-							}}
-						>
-							{impactConfig.label}
-						</StyledText>
-					</View>
+					<Tag
+						label={impactConfig.label}
+						backgroundColor={impactConfig.color}
+						textColor={impactConfig.textColor}
+					/>
 				)}
 			</View>
 

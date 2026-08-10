@@ -47,11 +47,12 @@ export function Pagination({
 		<View className="my-6 flex-row flex-wrap items-center justify-end gap-2">
 			{hasPreviousPage && (
 				<IconButton
-					icon="chevron-back"
-					size="sm"
 					variant="primary"
+					size="sm"
 					onPress={() => onPageChange(page - 1)}
-				/>
+				>
+					<IconButton.Icon name="chevron-back" />
+				</IconButton>
 			)}
 
 			{visiblePages.map((p, index) =>
@@ -62,34 +63,39 @@ export function Pagination({
 				) : (
 					<IconButton
 						key={p}
-						label={p}
-						size="sm"
 						variant="danger"
+						size="sm"
+						selected={p === page}
+						disabled={isPending}
 						contentStyle={{
 							backgroundColor:
 								p === page
 									? colors.onSurfaceVariant
 									: colors.surfaceContainer,
 						}}
-						textColor={
-							p === page
-								? colors.inverseOnSurface
-								: colors.onSurface
-						}
-						selected={p === page}
-						disabled={isPending}
 						onPress={() => onPageChange(p as number)}
-					/>
+					>
+						<IconButton.Label
+							color={
+								p === page
+									? colors.inverseOnSurface
+									: colors.onSurface
+							}
+						>
+							{p}
+						</IconButton.Label>
+					</IconButton>
 				),
 			)}
 
 			{lastPage !== page && (
 				<IconButton
-					icon="chevron-forward"
-					size="sm"
 					variant="primary"
+					size="sm"
 					onPress={() => onPageChange(page + 1)}
-				/>
+				>
+					<IconButton.Icon name="chevron-forward" />
+				</IconButton>
 			)}
 		</View>
 	);

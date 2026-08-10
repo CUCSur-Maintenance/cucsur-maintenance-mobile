@@ -1,12 +1,12 @@
 import { Box } from '@/components/common/box';
 import Skeleton from '@/components/common/skeleton';
+import { Tag } from '@/components/common/tag';
 import { AvatarConfig } from '@/constants/avatar-config';
 import { brand, spacing, ThemeColors } from '@/constants/theme';
 import { useStyles } from '@/hooks/use-theme';
 import { commonStyles, createSharedStyles } from '@/styles/common';
 import { Role, TechnicianSpecialty } from '@/types/domain.types';
 import { ROLE_CONFIG, TECHNICIAN_SPECIALTY_CONFIG } from '@/utils/labels';
-import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import Avatar from '../common/avatar';
@@ -88,71 +88,36 @@ export default function UserCard({
 			<View style={sharedStyles.divider} />
 
 			<View style={commonStyles.rowBetween}>
-				<View
-					className="shadow-brutalist-1"
-					style={[
-						sharedStyles.tag,
-						{
-							backgroundColor: ROLE_CONFIG[role].color,
-						},
-					]}
-				>
-					<Ionicons
-						name={ROLE_CONFIG[role].icon}
-						color={ROLE_CONFIG[role].textColor}
-						size={14}
-					/>
-					<StyledText
-						variant="captionSemiBold"
-						style={{
-							color: ROLE_CONFIG[role].textColor,
-						}}
-					>
-						{ROLE_CONFIG[role].label}
-					</StyledText>
-				</View>
+				<Tag
+					label={ROLE_CONFIG[role].label}
+					icon={ROLE_CONFIG[role].icon}
+					backgroundColor={ROLE_CONFIG[role].color}
+					textColor={ROLE_CONFIG[role].textColor}
+				/>
 
 				{specialty && (
-					<View
-						className="shadow-brutalist-1"
-						style={[
-							sharedStyles.tag,
-							{
-								backgroundColor:
-									TECHNICIAN_SPECIALTY_CONFIG[
-										specialty as TechnicianSpecialty
-									].color,
-							},
-						]}
-					>
-						<Ionicons
-							name={
-								TECHNICIAN_SPECIALTY_CONFIG[
-									specialty as TechnicianSpecialty
-								].icon
-							}
-							color={
-								TECHNICIAN_SPECIALTY_CONFIG[
-									specialty as TechnicianSpecialty
-								].textColor
-							}
-							size={14}
-						/>
-						<StyledText
-							variant="captionSemiBold"
-							style={{
-								color: TECHNICIAN_SPECIALTY_CONFIG[
-									specialty as TechnicianSpecialty
-								].textColor,
-							}}
-						>
-							{
-								TECHNICIAN_SPECIALTY_CONFIG[
-									specialty as TechnicianSpecialty
-								].label
-							}
-						</StyledText>
-					</View>
+					<Tag
+						label={
+							TECHNICIAN_SPECIALTY_CONFIG[
+								specialty as TechnicianSpecialty
+							].label
+						}
+						icon={
+							TECHNICIAN_SPECIALTY_CONFIG[
+								specialty as TechnicianSpecialty
+							].icon
+						}
+						backgroundColor={
+							TECHNICIAN_SPECIALTY_CONFIG[
+								specialty as TechnicianSpecialty
+							].color
+						}
+						textColor={
+							TECHNICIAN_SPECIALTY_CONFIG[
+								specialty as TechnicianSpecialty
+							].textColor
+						}
+					/>
 				)}
 			</View>
 

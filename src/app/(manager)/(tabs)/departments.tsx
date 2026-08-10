@@ -10,6 +10,7 @@ import DepartmentCard, {
 } from '@/components/departments/department-card';
 import { Input } from '@/components/forms/input';
 import KeyboardAvoidingView from '@/components/ui/keyboard-avoiding-view';
+import { rounded } from '@/constants/theme';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useListDepartments } from '@/hooks/use-departments';
 import { useDepartmentsStats } from '@/hooks/use-stats';
@@ -123,7 +124,9 @@ export default function ManagerDepartments() {
 						showsHorizontalScrollIndicator={false}
 						contentContainerStyle={{
 							gap: spacing.sp2,
-							paddingVertical: spacing.sp2,
+						}}
+						style={{
+							borderRadius: rounded.rnd3xl,
 						}}
 					>
 						<StatCard

@@ -3,6 +3,7 @@ import { Box } from '@/components/common/box';
 import { Button } from '@/components/common/button';
 import Skeleton from '@/components/common/skeleton';
 import StyledText from '@/components/common/styled-text';
+import { Tag } from '@/components/common/tag';
 import { Input } from '@/components/forms/input';
 import { PasswordInput } from '@/components/forms/password-input';
 import { Select, SelectOption } from '@/components/forms/select';
@@ -32,8 +33,15 @@ const STATUS_OPTIONS: SelectOption[] = [
 ];
 
 export function UserDetails({ user }: UserDetailsProps) {
+	// ==========================================
+	// styles
+	// ==========================================
 	const styles = useStyles((c) => createStyles(c));
 	const sharedStyles = useStyles((c) => createSharedStyles(c));
+
+	// ==========================================
+	// config
+	// ==========================================
 	const [isEditing, setIsEditing] = useState(false);
 
 	const roleConfig = ROLE_CONFIG[user.role as Role];
@@ -41,6 +49,9 @@ export function UserDetails({ user }: UserDetailsProps) {
 		? TECHNICIAN_SPECIALTY_CONFIG[user.specialty as TechnicianSpecialty]
 		: null;
 
+	// ==========================================
+	// form
+	// ==========================================
 	const updateAccountMutation = useUpdateUserAccount(user.id);
 
 	const {
@@ -105,81 +116,34 @@ export function UserDetails({ user }: UserDetailsProps) {
 				<View style={styles.tagsContainer}>
 					{/* ROLE TAG */}
 					{roleConfig && (
-						<View
-							className="shadow-brutalist-1"
-							style={[
-								sharedStyles.tag,
-								{
-									backgroundColor: roleConfig.color,
-								},
-							]}
-						>
-							<Ionicons
-								name={roleConfig.icon}
-								color={roleConfig.textColor}
-								size={14}
-							/>
-							<StyledText
-								variant="captionSemiBold"
-								style={{
-									color: roleConfig.textColor,
-								}}
-							>
-								{roleConfig.label}
-							</StyledText>
-						</View>
+						<Tag
+							label={roleConfig.label}
+							icon={roleConfig.icon}
+							backgroundColor={roleConfig.color}
+							textColor={roleConfig.textColor}
+						/>
 					)}
 
 					{/* SPECIALTY TAG */}
 					{user.role === Role.TECHNICIAN && specialtyConfig && (
-						<View
-							className="shadow-brutalist-1"
-							style={[
-								sharedStyles.tag,
-								{
-									backgroundColor: specialtyConfig.color,
-								},
-							]}
-						>
-							<Ionicons
-								name={specialtyConfig.icon}
-								color={specialtyConfig.textColor}
-								size={14}
-							/>
-							<StyledText
-								variant="captionSemiBold"
-								style={{
-									color: specialtyConfig.textColor,
-								}}
-							>
-								{specialtyConfig.label}
-							</StyledText>
-						</View>
+						<Tag
+							label={specialtyConfig.label}
+							icon={specialtyConfig.icon}
+							backgroundColor={specialtyConfig.color}
+							textColor={specialtyConfig.textColor}
+						/>
 					)}
 
 					{/* STATUS TAG */}
-					<View
-						className="shadow-brutalist-1"
-						style={[
-							sharedStyles.tag,
-							{
-								backgroundColor: user.isActive
-									? brand.brutalistGreen
-									: brand.brutalistRed,
-							},
-						]}
-					>
-						<StyledText
-							variant="captionSemiBold"
-							className={
-								user.isActive
-									? 'text-green-900'
-									: 'text-red-900'
-							}
-						>
-							{user.isActive ? 'Activo' : 'Inactivo'}
-						</StyledText>
-					</View>
+					<Tag
+						label={user.isActive ? 'Activo' : 'Inactivo'}
+						backgroundColor={
+							user.isActive
+								? brand.brutalistGreen
+								: brand.brutalistRed
+						}
+						textColor={user.isActive ? '#14532d' : '#7f1d1d'}
+					/>
 				</View>
 
 				<View style={sharedStyles.divider} />

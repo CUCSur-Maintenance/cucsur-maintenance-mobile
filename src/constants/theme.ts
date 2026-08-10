@@ -164,6 +164,7 @@ export const spacing = {
 } as const;
 
 export const rounded = {
+	md: 6,
 	lg: 8,
 	rnd3xl: 24,
 };

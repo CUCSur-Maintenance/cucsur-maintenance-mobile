@@ -1,4 +1,6 @@
 import { AvatarConfig } from '@/constants/avatar-config';
+import { ApiResponse } from './common.types';
+import { ApiDepartmentSummary } from './departments.types';
 import {
 	Campus,
 	FaultType,
@@ -9,8 +11,6 @@ import {
 	ServiceType,
 } from './domain.types';
 import { ApiUserSummary } from './users.types';
-import { ApiDepartmentSummary } from './departments.types';
-import { ApiResponse } from './common.types';
 
 // ==========================================
 // create
@@ -79,7 +79,7 @@ export type ApiReport = {
 		id: string;
 		name: string;
 		email: string;
-		avatar?: AvatarConfig | string | null;
+		avatar?: AvatarConfig | null;
 	} | null;
 	statusHistory?: ApiStatusHistoryItem[];
 	workLogs?: ApiWorkLogItem[];

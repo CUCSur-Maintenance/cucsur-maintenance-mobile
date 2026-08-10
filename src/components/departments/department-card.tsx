@@ -3,12 +3,13 @@ import { brand, spacing, ThemeColors } from '@/constants/theme';
 import { useStyles, useThemeColors } from '@/hooks/use-theme';
 import { commonStyles, createSharedStyles } from '@/styles/common';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import Avatar from '../common/avatar';
 import { Box } from '../common/box';
 import Skeleton from '../common/skeleton';
 import StyledText from '../common/styled-text';
-import { useRouter } from 'expo-router';
+import { Tag } from '../common/tag';
 
 interface DepartmentCardProps {
 	id: string;
@@ -55,22 +56,12 @@ export default function DepartmentCard({
 			{/* header */}
 			<View style={styles.header}>
 				<StyledText variant="labelBold">{name}</StyledText>
-				<View
-					className="shadow-brutalist-1"
-					style={[sharedStyles.tag, { backgroundColor: tagColor }]}
-				>
-					<Ionicons
-						name={isPublic ? 'earth' : 'lock-closed'}
-						size={12}
-						color={tagTextColor}
-					/>
-					<StyledText
-						variant="captionSemiBold"
-						style={{ color: tagTextColor }}
-					>
-						{isPublic ? 'Público' : 'Privado'}
-					</StyledText>
-				</View>
+				<Tag
+					label={isPublic ? 'Público' : 'Privado'}
+					icon={isPublic ? 'earth' : 'lock-closed'}
+					backgroundColor={tagColor}
+					textColor={tagTextColor}
+				/>
 			</View>
 			<View style={sharedStyles.divider} />
 
@@ -110,7 +101,7 @@ export default function DepartmentCard({
 			{/* counts */}
 			<View style={styles.counts}>
 				<View style={commonStyles.rowCenter}>
-					<Ionicons name="people-outline" color={colors.foreground} />
+					<Ionicons name="people-outline" color={colors.onSurface} />
 					<StyledText variant="caption">
 						{count.members} Miembros
 					</StyledText>
@@ -118,7 +109,7 @@ export default function DepartmentCard({
 				<View style={commonStyles.rowCenter}>
 					<Ionicons
 						name="document-text-outline"
-						color={colors.foreground}
+						color={colors.onSurface}
 					/>
 					<StyledText variant="caption">
 						{count.reports} Reportes

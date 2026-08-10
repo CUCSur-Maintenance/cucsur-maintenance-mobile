@@ -18,7 +18,6 @@ import { spacing, useStyles } from '@/hooks/use-theme';
 import { createScreenStyles, createSharedStyles } from '@/styles/common';
 import {
 	Campus,
-	ImpactLevel,
 	Priority,
 	ReportStatus,
 	ReportType,
@@ -27,7 +26,6 @@ import {
 import { ApiManagerReportsStats } from '@/types/stats.types';
 import {
 	CAMPUS_LABELS,
-	IMPACT_CONFIG,
 	PRIORITY_LABELS,
 	SERVICE_TYPE_CONFIG,
 	STATUS_CONFIG,
@@ -64,9 +62,6 @@ export default function ManagerServices() {
 	const [selectedPriority, setSelectedPriority] = useState<
 		Priority | undefined
 	>(undefined);
-	const [selectedImpact, setSelectedImpact] = useState<
-		ImpactLevel | undefined
-	>(undefined);
 
 	// ==========================================
 	// handlers
@@ -100,18 +95,12 @@ export default function ManagerServices() {
 		setPage(1);
 	}
 
-	function handleImpactFilter(impact: ImpactLevel) {
-		setSelectedImpact(selectedImpact === impact ? undefined : impact);
-		setPage(1);
-	}
-
 	function handleClearFilters() {
 		setSearch('');
 		setSelectedStatus(undefined);
 		setSelectedServiceType(undefined);
 		setSelectedSede(undefined);
 		setSelectedPriority(undefined);
-		setSelectedImpact(undefined);
 		setPage(1);
 	}
 
@@ -120,8 +109,7 @@ export default function ManagerServices() {
 		selectedStatus !== undefined ||
 		selectedServiceType !== undefined ||
 		selectedSede !== undefined ||
-		selectedPriority !== undefined ||
-		selectedImpact !== undefined,
+		selectedPriority !== undefined,
 	);
 
 	// ==========================================
@@ -137,10 +125,9 @@ export default function ManagerServices() {
 		search: debouncedSearch || undefined,
 		type: ReportType.SERVICE_REQUEST,
 		status: selectedStatus,
-		servicesType: selectedServiceType,
+		serviceType: selectedServiceType,
 		sede: selectedSede,
 		priority: selectedPriority,
-		impact: selectedImpact,
 	});
 
 	const reports = data?.data ?? [];
@@ -288,21 +275,6 @@ export default function ManagerServices() {
 										label={PRIORITY_LABELS[p]}
 										isSelected={selectedPriority === p}
 										onPress={() => handlePriorityFilter(p)}
-									/>
-								),
-							)}
-						</FilterChipRow>
-
-						<FilterChipRow label="Impacto:">
-							{(Object.keys(IMPACT_CONFIG) as ImpactLevel[]).map(
-								(i) => (
-									<FilterChip
-										key={i}
-										label={IMPACT_CONFIG[i].label}
-										color={IMPACT_CONFIG[i].color}
-										textColor={IMPACT_CONFIG[i].textColor}
-										isSelected={selectedImpact === i}
-										onPress={() => handleImpactFilter(i)}
 									/>
 								),
 							)}

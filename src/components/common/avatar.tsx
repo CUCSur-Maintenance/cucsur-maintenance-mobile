@@ -37,7 +37,6 @@ const createStyles = (colors: ThemeColors) =>
 		shadowLayer: {
 			backgroundColor: colors.shadow,
 			borderColor: colors.outline,
-			borderWidth: 4,
 		},
 		surface: {
 			position: 'absolute',
@@ -46,14 +45,12 @@ const createStyles = (colors: ThemeColors) =>
 			bottom: 0,
 			left: 0,
 			borderColor: colors.outline,
-			borderWidth: 4,
 			overflow: 'hidden',
 		},
 		surfaceBare: {
 			position: 'relative',
 			flexShrink: 0,
 			borderColor: colors.outline,
-			borderWidth: 2,
 			overflow: 'hidden',
 		},
 		avatarLayer: {
@@ -70,6 +67,11 @@ export interface AvatarProps {
 	shape?: AvatarShape;
 	/** Desplazamiento en px de la sombra offset (0 = sin sombra). Por defecto 1. */
 	shadowOffset?: ShadowDepth;
+	/**
+	 * Grosor del borde brutalista en px.
+	 * Por defecto 4 (con sombra) / 2 (sin sombra). Pasa 0 para no usar borde.
+	 */
+	borderWidth?: number;
 }
 
 const svgCache = new Map<string, string>();
@@ -174,6 +176,7 @@ export default function Avatar({
 	showShadow = true,
 	shape = 'circle',
 	shadowOffset = 1,
+	borderWidth,
 }: AvatarProps) {
 	// Hydrate with default avatar if config is incomplete
 	const avatar = useMemo<AvatarConfig>(
@@ -315,6 +318,7 @@ export default function Avatar({
 	if (showShadow) {
 		const offset = SHADOW_OFFSET_MAP[shadowOffset];
 		const hasShadow = shadowOffset > 0;
+		const effectiveBorderWidth = borderWidth ?? 4;
 
 		return (
 			<View className={className} style={{ position: 'relative' }}>
@@ -326,6 +330,7 @@ export default function Avatar({
 								width: avatarSize,
 								height: avatarSize,
 								borderRadius: shapeRadius,
+								borderWidth: effectiveBorderWidth,
 							},
 						]}
 					>
@@ -338,6 +343,7 @@ export default function Avatar({
 									height: avatarSize,
 									borderRadius: shapeRadius,
 									backgroundColor: avatar.background,
+									borderWidth: effectiveBorderWidth,
 									transform: [
 										{ translateX: -offset },
 										{ translateY: -offset },
@@ -357,6 +363,7 @@ export default function Avatar({
 								height: avatarSize,
 								borderRadius: shapeRadius,
 								backgroundColor: avatar.background,
+								borderWidth: effectiveBorderWidth,
 							},
 						]}
 					>
@@ -377,6 +384,7 @@ export default function Avatar({
 					height: avatarSize,
 					borderRadius: shapeRadius,
 					backgroundColor: avatar.background,
+					borderWidth: borderWidth ?? 2,
 				},
 			]}
 		>

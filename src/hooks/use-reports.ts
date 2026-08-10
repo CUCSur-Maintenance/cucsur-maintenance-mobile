@@ -3,14 +3,15 @@ import {
 	Campus,
 	FaultType,
 	ImpactLevel,
-	ServiceType,
 	Priority,
 	ReportStatus,
 	ReportType,
+	ServiceType,
 } from '@/types/domain.types';
 import type {
 	ApiCreateReportRequest,
 	ApiCreateReportResponse,
+	ApiReport,
 	ApiReportsResponse,
 } from '@/types/reports.types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -20,7 +21,7 @@ export const reportKeys = {
 	lists: () => [...reportKeys.all, 'list'] as const,
 	list: (params: ReportsListParams) =>
 		[...reportKeys.lists(), params] as const,
-	detail: (id: string) => [...reportKeys.all, 'detail', id] as const,
+	view: (id: string) => [...reportKeys.all, 'view', id] as const,
 };
 
 export async function uploadEvidenceImages(uris: string[]): Promise<string[]> {
@@ -123,6 +124,93 @@ export function useListReports(
 		},
 		meta: {
 			errorMessage: 'No se pudo cargar la lista de reportes.',
+		},
+	});
+}
+
+export function useViewReport(id: string) {
+	return useQuery({
+		queryKey: reportKeys.view(id),
+		queryFn: async () => {
+			const { data } = await api.get<ApiReport>(`/reports/${id}/view`);
+			return data;
+		},
+		meta: {
+			errorMessage: 'No se pudo cargar el reporte.',
+		},
+	});
+}
+
+export type ReportTransitionStatus =
+	| 'IN_PROGRESS'
+	| 'RESOLVED'
+	| 'CLOSED'
+	| 'CANCELLED'
+	| 'APPROVED'
+	| 'REJECTED';
+
+const TRANSITION_ENDPOINTS: Record<ReportTransitionStatus, string> = {
+	IN_PROGRESS: '/start',
+	RESOLVED: '/resolve',
+	CLOSED: '/close',
+	CANCELLED: '/cancel',
+	APPROVED: '/approve',
+	REJECTED: '/reject',
+};
+
+export function useReportTransition(id: string) {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: async ({
+			status,
+			comment,
+		}: {
+			status: ReportTransitionStatus;
+			comment?: string;
+		}) => {
+			const { data } = await api.patch<ApiReport>(
+				`/reports/${id}${TRANSITION_ENDPOINTS[status]}`,
+				comment ? { comment } : undefined,
+			);
+			return data;
+		},
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: reportKeys.view(id) });
+			queryClient.invalidateQueries({ queryKey: reportKeys.all });
+		},
+		meta: {
+			errorMessage: 'No se pudo actualizar el reporte.',
+		},
+	});
+}
+
+/**
+ * Asigna (o reasigna) un técnico a un reporte.
+ */
+export function useAssignReport(id: string) {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: async ({
+			assignedToId,
+			comment,
+		}: {
+			assignedToId: string;
+			comment?: string;
+		}) => {
+			const { data } = await api.patch<ApiReport>(
+				`/reports/${id}/assign`,
+				comment ? { assignedToId, comment } : { assignedToId },
+			);
+			return data;
+		},
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: reportKeys.view(id) });
+			queryClient.invalidateQueries({ queryKey: reportKeys.all });
+		},
+		meta: {
+			errorMessage: 'No se pudo asignar el técnico.',
 		},
 	});
 }
