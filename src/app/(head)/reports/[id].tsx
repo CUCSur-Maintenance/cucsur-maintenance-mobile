@@ -1,10 +1,5 @@
-import StyledText from '@/components/common/styled-text';
-import { View } from 'react-native';
+import ReportDetailsScreen from '@/components/reports/report-details.screen';
 
 export default function ViewReport() {
-	return (
-		<View>
-			<StyledText variant="h1">View Report</StyledText>
-		</View>
-	);
+	return <ReportDetailsScreen />;
 }
