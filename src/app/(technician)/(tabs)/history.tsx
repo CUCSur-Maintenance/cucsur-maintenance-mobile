@@ -1,4 +1,3 @@
-import { Button } from '@/components/common/button';
 import { EmptyState } from '@/components/common/empty-state';
 import { FilterChip } from '@/components/common/filter-chip';
 import { Pagination } from '@/components/common/pagination';
@@ -11,14 +10,7 @@ import ReportCard, {
 import { fontSizes } from '@/constants/theme';
 import { useListReports } from '@/hooks/use-reports';
 import { spacing, useStyles } from '@/hooks/use-theme';
-import {
-	FaultType,
-	ImpactLevel,
-	ReportStatus,
-	ReportType,
-	ServiceType,
-} from '@/types/domain.types';
-import { Ionicons } from '@expo/vector-icons';
+import { ReportType } from '@/types/domain.types';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { EdgeInsets, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -35,21 +27,10 @@ export default function TechnicianHistory() {
 	// ==========================================
 	const [search, setSearch] = useState('');
 	const [page, setPage] = useState(1);
+
 	const [selectedReportType, setSelectedReportType] = useState<ReportType>(
 		ReportType.FAULT,
 	);
-	const [selectedStatus, setSelectedStatus] = useState<
-		ReportStatus | undefined
-	>(undefined);
-	const [selectedFaultType, setSelectedFaultType] = useState<
-		FaultType | undefined
-	>(undefined);
-	const [selectedServiceType, setSelectedServiceType] = useState<
-		ServiceType | undefined
-	>(undefined);
-	const [selectedImpact, setSelectedImpact] = useState<
-		ImpactLevel | undefined
-	>(undefined);
 
 	// ==========================================
 	// handlers
@@ -61,23 +42,9 @@ export default function TechnicianHistory() {
 	}
 	function handleReportTypeFilter(type: ReportType) {
 		if (type === selectedReportType) return;
+		setSelectedReportType(type);
 		setPage(1);
 	}
-
-	function handleClearFilters() {
-		setSelectedStatus(undefined);
-		setSelectedFaultType(undefined);
-		setSelectedServiceType(undefined);
-		setSelectedImpact(undefined);
-		setPage(1);
-	}
-
-	const hasActiveFilters = Boolean(
-		selectedStatus !== undefined ||
-		selectedFaultType !== undefined ||
-		selectedServiceType !== undefined ||
-		selectedImpact !== undefined,
-	);
 
 	// ==========================================
 	// FETCH
@@ -91,6 +58,8 @@ export default function TechnicianHistory() {
 	} = useListReports({
 		page,
 		status: 'CLOSED,CANCELLED',
+		type: selectedReportType,
+		search,
 	});
 
 	const reports = data?.data ?? [];
@@ -124,7 +93,9 @@ export default function TechnicianHistory() {
 						style={styles.subtitle}
 						muted
 					>
-						Reportes cerrados o cancelados
+						{selectedReportType === ReportType.FAULT
+							? 'Reportes de fallas cerrados o cancelados'
+							: 'Solicitudes de servicio cerradas o canceladas'}
 					</StyledText>
 				</View>
 
@@ -160,29 +131,6 @@ export default function TechnicianHistory() {
 						/>
 					</Input.Container>
 				</Input>
-
-				{hasActiveFilters && (
-					<View
-						style={{
-							paddingInline: spacing.sp4,
-							paddingTop: spacing.sp4,
-						}}
-					>
-						<Button
-							className="self-start"
-							onPress={handleClearFilters}
-						>
-							<Button.Icon>
-								<Ionicons
-									name="remove-circle"
-									size={14}
-									color="white"
-								/>
-							</Button.Icon>
-							<Button.Text>Limpiar</Button.Text>
-						</Button>
-					</View>
-				)}
 
 				{/* Lista de reportes */}
 				{isReportsLoading ? (

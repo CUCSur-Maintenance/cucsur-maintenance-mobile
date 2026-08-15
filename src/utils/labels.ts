@@ -5,6 +5,7 @@ import {
 	ImpactLevel,
 	Priority,
 	ReportStatus,
+	ReportType,
 	Role,
 	ServiceType,
 	TechnicianSpecialty,
@@ -318,5 +319,16 @@ export const USER_STATUS_CONFIG: Record<
 		icon: 'close-circle',
 		color: brand.brutalistRed,
 		textColor: colors.dark.onSurface,
+	},
+};
+
+export const REPORT_TYPE_CONFIG = {
+	[ReportType.FAULT]: {
+		label: 'FALLAS',
+		color: brand.brutalistBlue,
+	},
+	[ReportType.SERVICE_REQUEST]: {
+		label: 'SERVICIOS',
+		color: brand.brutalistBlue,
 	},
 };

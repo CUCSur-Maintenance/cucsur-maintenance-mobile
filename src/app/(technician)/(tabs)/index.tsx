@@ -4,13 +4,13 @@ import { EmptyState } from '@/components/common/empty-state';
 import { FilterChip, FilterChipRow } from '@/components/common/filter-chip';
 import { Pagination } from '@/components/common/pagination';
 import { PullToRefresh } from '@/components/common/pull-to-refresh';
+import SectionTitle from '@/components/common/section-title';
 import StatCard from '@/components/common/stat-card';
 import StyledText from '@/components/common/styled-text';
 import { Input } from '@/components/forms/input';
 import ReportCard, {
 	ReportCardListSkeleton,
 } from '@/components/reports/report-card';
-import { rounded } from '@/constants/theme';
 import { useListReports } from '@/hooks/use-reports';
 import { useFaultsStats } from '@/hooks/use-stats';
 import { spacing, ThemeColors, useStyles } from '@/hooks/use-theme';
@@ -27,6 +27,7 @@ import { ApiTechnicianReportsStats } from '@/types/stats.types';
 import {
 	FAULT_TYPE_CONFIG,
 	IMPACT_CONFIG,
+	REPORT_TYPE_CONFIG,
 	STATUS_CONFIG,
 } from '@/utils/labels';
 import { Ionicons } from '@expo/vector-icons';
@@ -90,13 +91,6 @@ export default function TechnicianHome() {
 	function handleFaultTypeFilter(faultType: FaultType) {
 		setSelectedFaultType(
 			selectedFaultType === faultType ? undefined : faultType,
-		);
-		setPage(1);
-	}
-
-	function handleServiceTypeFilter(serviceType: ServiceType) {
-		setSelectedServiceType(
-			selectedServiceType === serviceType ? undefined : serviceType,
 		);
 		setPage(1);
 	}
@@ -185,72 +179,64 @@ export default function TechnicianHome() {
 					</StyledText>
 				</View>
 
-				{/* stats total assigned inProgress resolved, just like on the web */}
-				<StyledText style={styles.statistics} variant="super" muted>
-					Estadísticas
-				</StyledText>
-
-				<ScrollView
-					horizontal
-					showsHorizontalScrollIndicator={false}
-					contentContainerStyle={{
-						gap: spacing.sp2,
-					}}
-					style={{ borderRadius: rounded.rnd3xl }}
-				>
-					<StatCard
-						label="TOTALES"
-						value={stats?.total ?? 0}
-						iconName="bar-chart"
-						boxClassName="bg-primary"
-						style={{
-							minWidth: 140,
-						}}
-						isLoading={isStatsLoading}
-					/>
-					<StatCard
-						label="ASIGNADOS"
-						value={stats?.assigned ?? 0}
-						iconName="person-add"
-						boxClassName="bg-brutalist-pink"
-						style={{
-							minWidth: 140,
-						}}
-						isLoading={isStatsLoading}
-					/>
-					<StatCard
-						label="EN PROGRESO"
-						value={stats?.inProgress ?? 0}
-						iconName="timer"
-						boxClassName="bg-brutalist-purple"
-						style={{
-							minWidth: 140,
-						}}
-						isLoading={isStatsLoading}
-					/>
-					<StatCard
-						label="RESUELTOS"
-						value={stats?.resolved ?? 0}
-						iconName="checkbox"
-						boxClassName="bg-brutalist-green"
-						style={{
-							minWidth: 140,
-						}}
-						isLoading={isStatsLoading}
-					/>
-				</ScrollView>
+				<SectionTitle
+					title="Estadisticas"
+					indicatorClassName="bg-primary"
+				/>
+				<View style={styles.statsGrid}>
+					<View style={styles.statsRow}>
+						<StatCard
+							label="Totales"
+							value={stats?.total || 0}
+							iconName="bar-chart"
+							boxClassName="bg-primary"
+							className="shadow-sm"
+							isLoading={isStatsLoading}
+						/>
+						<StatCard
+							label="ASIGNADOS"
+							value={stats?.assigned || 0}
+							iconName="person-add"
+							boxClassName="bg-brutalist-pink"
+							className="shadow-sm"
+							isLoading={isStatsLoading}
+						/>
+					</View>
+					<View style={styles.statsRow}>
+						<StatCard
+							label="EN PROGRESO"
+							value={stats?.inProgress || 0}
+							iconName="timer"
+							boxClassName="bg-brutalist-purple"
+							className="shadow-sm"
+							isLoading={isStatsLoading}
+						/>
+						<StatCard
+							label="Resueltos"
+							value={stats?.resolved || 0}
+							iconName="checkmark-done"
+							boxClassName="bg-brutalist-green"
+							className="shadow-sm"
+							isLoading={isStatsLoading}
+						/>
+					</View>
+				</View>
 
 				<View style={styles.reportTypeFilters}>
 					<FilterChip
-						label="FALLAS"
-						color="#3B82F6"
+						label={REPORT_TYPE_CONFIG[ReportType.FAULT].label}
+						color={REPORT_TYPE_CONFIG[ReportType.FAULT].color}
 						isSelected={selectedReportType === ReportType.FAULT}
 						onPress={() => handleReportTypeFilter(ReportType.FAULT)}
 					/>
 
 					<FilterChip
-						label="SERVICIOS"
-						color="#3B82F6"
+						label={
+							REPORT_TYPE_CONFIG[ReportType.SERVICE_REQUEST].label
+						}
+						color={
+							REPORT_TYPE_CONFIG[ReportType.SERVICE_REQUEST].color
+						}
 						isSelected={
 							selectedReportType === ReportType.SERVICE_REQUEST
 						}
@@ -394,7 +380,7 @@ export default function TechnicianHome() {
 	);
 }
 
-const createStyles = (colors: ThemeColors) =>
+const createStyles = (_colors: ThemeColors) =>
 	StyleSheet.create({
 		avatarContainer: {
 			alignItems: 'center',
@@ -404,11 +390,6 @@ const createStyles = (colors: ThemeColors) =>
 			marginBottom: spacing.sp1,
 			textAlign: 'center',
 		},
-		statistics: {
-			marginBottom: spacing.sp2,
-			textAlign: 'left',
-		},
-
 		statsGrid: {
 			gap: spacing.sp2,
 		},
@@ -416,14 +397,6 @@ const createStyles = (colors: ThemeColors) =>
 			flexDirection: 'row',
 			gap: spacing.sp2,
 		},
-		list: {
-			gap: spacing.sp3,
-		},
-		clearButtonContainer: {
-			paddingInline: spacing.sp4,
-			paddingTop: spacing.sp4,
-		},
-
 		reportTypeFilters: {
 			flexDirection: 'row',
 			justifyContent: 'center',
