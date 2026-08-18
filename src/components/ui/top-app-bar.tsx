@@ -42,6 +42,10 @@ export default function TopAppBar() {
 	const showBack = !isTabScreen;
 	const showNotifications = pathname !== '/notifications';
 
+	const showCreate = pathname === '/faults' || pathname === '/services';
+	const createRoute =
+		pathname === '/faults' ? '/reports/new-fault' : '/reports/new-service';
+
 	return (
 		<View
 			className="flex-row items-center justify-between"
@@ -93,6 +97,37 @@ export default function TopAppBar() {
 						layout={LinearTransition.duration(200)}
 						className="bg-surface-container flex-row overflow-hidden rounded-full shadow-sm"
 					>
+						{showCreate && (
+							<Animated.View
+								entering={FadeIn.duration(200)}
+								exiting={FadeOut.duration(200)}
+								layout={LinearTransition.duration(200)}
+							>
+								<Pressable
+									onPress={() => {
+										Haptics.impactAsync(
+											Haptics.ImpactFeedbackStyle.Light,
+										);
+										router.push(createRoute);
+									}}
+									className="size-12 items-center justify-center rounded-full"
+									style={({ pressed }) => [
+										{
+											backgroundColor: pressed
+												? colors.scHover
+												: colors.surfaceContainer,
+										},
+									]}
+								>
+									<Ionicons
+										name="add"
+										size={28}
+										color={colors.onSurface}
+									/>
+								</Pressable>
+							</Animated.View>
+						)}
+
 						{showNotifications && (
 							<Animated.View
 								entering={FadeIn.duration(200)}

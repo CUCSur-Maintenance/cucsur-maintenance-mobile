@@ -45,7 +45,7 @@ export const PasswordInput = forwardRef<TextInput, PasswordInputProps>(
 						<Feather
 							name={isVisible ? 'eye-off' : 'eye'}
 							size={20}
-							color={colors.foreground}
+							color={colors.onSurface}
 						/>
 					</Pressable>
 				</Input.Container>

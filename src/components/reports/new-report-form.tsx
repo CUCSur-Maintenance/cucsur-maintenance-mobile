@@ -8,6 +8,7 @@ import BottomSheet from '@/components/ui/bottom-sheets';
 import KeyboardAvoidingView from '@/components/ui/keyboard-avoiding-view';
 import { campusOptions } from '@/constants/campus-options';
 import { impactOptions } from '@/constants/reports/impact-options';
+import { EvidencePreviewModal } from '@/components/reports/evidence-preview';
 import {
 	FAULT_SUBCATEGORIES,
 	SERVICE_SUBCATEGORIES,
@@ -97,6 +98,7 @@ export default function NewReportForm({ reportType }: NewReportFormProps) {
 	const isFault = reportType === ReportType.FAULT;
 
 	const [isImageSheetOpen, setIsImageSheetOpen] = useState(false);
+	const [previewUri, setPreviewUri] = useState<string | null>(null);
 	const [otherSubcategory, setOtherSubcategory] = useState('');
 
 	const {
@@ -711,11 +713,19 @@ export default function NewReportForm({ reportType }: NewReportFormProps) {
 											key={imageUri}
 											style={styles.evidenceThumbnail}
 										>
-											<Image
-												source={{ uri: imageUri }}
-												style={styles.evidenceImage}
-												resizeMode="cover"
-											/>
+											<Pressable
+												style={styles.evidenceThumbnail}
+												onPress={() => {
+													haptics.light();
+													setPreviewUri(imageUri);
+												}}
+											>
+												<Image
+													source={{ uri: imageUri }}
+													style={styles.evidenceImage}
+													resizeMode="cover"
+												/>
+											</Pressable>
 											<Pressable
 												onPress={() => {
 													haptics.light();
@@ -735,6 +745,11 @@ export default function NewReportForm({ reportType }: NewReportFormProps) {
 									))}
 								</View>
 							)}
+
+							<EvidencePreviewModal
+								url={previewUri}
+								onClose={() => setPreviewUri(null)}
+							/>
 						</View>
 
 						<SectionTitle

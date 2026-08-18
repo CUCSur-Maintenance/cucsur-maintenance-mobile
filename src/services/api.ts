@@ -3,6 +3,27 @@ import * as SecureStore from 'expo-secure-store';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:4000';
 
+/**
+ * @description Resuelve URLs de archivos (ej. imágenes de evidencia) guardadas
+ * por el backend contra la URL base de la API de la app. El backend almacena
+ * URLs absolutas construidas con `BACKEND_URL` (p. ej. http://localhost:4000),
+ * que no son alcanzables desde el dispositivo/emulador, así que se reescribe
+ * únicamente el host conservando el path (p. ej. /uploads/files/...).
+ */
+export function resolveMediaUrl(url?: string | null): string | undefined {
+	if (!url) return undefined;
+	try {
+		const parsed = new URL(url);
+		if (!/^https?:$/.test(parsed.protocol)) return url;
+		const base = new URL(API_URL);
+		parsed.protocol = base.protocol;
+		parsed.host = base.host;
+		return parsed.toString();
+	} catch {
+		return url;
+	}
+}
+
 export const api = create({
 	baseURL: API_URL,
 	headers: {

@@ -35,7 +35,7 @@ export default function TechnicianTabsLayout() {
 					name="new-fault"
 					options={{
 						title: 'Falla',
-						tabBarIcon: 'hammer' as any,
+						tabBarIcon: 'alert-circle' as any,
 					}}
 				/>
 

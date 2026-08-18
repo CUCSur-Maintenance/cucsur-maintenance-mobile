@@ -153,6 +153,15 @@ Tag
 .shadow-brutalist-1 {
 	@apply shadow-[1px_1px_0px_0px_var(--color-shadow)];
 }
+.shadow-brutalist-2 {
+	@apply shadow-[2px_2px_0px_0px_var(--color-shadow)];
+}
+.shadow-brutalist-3 {
+	@apply shadow-[3px_3px_0px_0px_var(--color-shadow)];
+}
+.shadow-brutalist-4 {
+	@apply shadow-[4px_4px_0px_0px_var(--color-shadow)];
+}
 
 /* dividers */
 .divider {

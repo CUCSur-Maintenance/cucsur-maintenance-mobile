@@ -1,13 +1,12 @@
 import { EmptyState } from '@/components/common/empty-state';
-import { FilterChip } from '@/components/common/filter-chip';
 import { Pagination } from '@/components/common/pagination';
 import { PullToRefresh } from '@/components/common/pull-to-refresh';
 import StyledText from '@/components/common/styled-text';
+import { TabSwitcher } from '@/components/common/tab-switcher';
 import { Input } from '@/components/forms/input';
 import ReportCard, {
 	ReportCardListSkeleton,
 } from '@/components/reports/report-card';
-import { fontSizes } from '@/constants/theme';
 import { useListReports } from '@/hooks/use-reports';
 import { spacing, useStyles } from '@/hooks/use-theme';
 import { ReportType } from '@/types/domain.types';
@@ -21,6 +20,7 @@ export default function TechnicianHistory() {
 	// ==========================================
 	const insets = useSafeAreaInsets();
 	const styles = useStyles(() => createStyles(insets));
+	const sharedStyles = useStyles((c) => createSharedStyles(c));
 
 	// ==========================================
 	// fetch set up
@@ -84,13 +84,13 @@ export default function TechnicianHistory() {
 			>
 				{/* Header */}
 				<View>
-					<StyledText variant="super" style={styles.title}>
+					<StyledText variant="super" style={sharedStyles.title}>
 						Historial
 					</StyledText>
 
 					<StyledText
 						variant="labelBold"
-						style={styles.subtitle}
+						style={sharedStyles.subtitle}
 						muted
 					>
 						{selectedReportType === ReportType.FAULT
@@ -99,25 +99,22 @@ export default function TechnicianHistory() {
 					</StyledText>
 				</View>
 
-				<View style={styles.reportTypeFilters}>
-					<FilterChip
-						label="FALLAS"
-						color="#3B82F6"
-						isSelected={selectedReportType === ReportType.FAULT}
-						onPress={() => handleReportTypeFilter(ReportType.FAULT)}
+				<TabSwitcher
+					value={selectedReportType}
+					onValueChange={(type) =>
+						handleReportTypeFilter(type as ReportType)
+					}
+					style={{
+						marginTop: spacing.sp4,
+						marginInline: 'auto',
+					}}
+				>
+					<TabSwitcher.Tab value={ReportType.FAULT} label="Fallas" />
+					<TabSwitcher.Tab
+						value={ReportType.SERVICE_REQUEST}
+						label="Servicios"
 					/>
-
-					<FilterChip
-						label="SERVICIOS"
-						color="#3B82F6"
-						isSelected={
-							selectedReportType === ReportType.SERVICE_REQUEST
-						}
-						onPress={() =>
-							handleReportTypeFilter(ReportType.SERVICE_REQUEST)
-						}
-					/>
-				</View>
+				</TabSwitcher>
 
 				{/* search section */}
 				<Input>
@@ -185,28 +182,7 @@ const createStyles = (insets: EdgeInsets) =>
 			paddingHorizontal: 20,
 			gap: 20,
 		},
-
-		title: {
-			width: '100%',
-			textAlign: 'center',
-			fontSize: fontSizes.fz5xl.size,
-			lineHeight: fontSizes.fz5xl.lineHeight,
-		},
-
-		subtitle: {
-			width: '100%',
-			textAlign: 'center',
-		},
-
 		list: {
 			gap: spacing.sp3,
-		},
-
-		reportTypeFilters: {
-			flexDirection: 'row',
-			justifyContent: 'center',
-			alignItems: 'center',
-			gap: spacing.sp2,
-			marginTop: spacing.sp4,
 		},
 	});

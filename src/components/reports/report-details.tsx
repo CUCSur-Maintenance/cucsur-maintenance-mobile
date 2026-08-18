@@ -7,6 +7,7 @@ import {
 } from '@/hooks/use-reports';
 import { useStyles, useThemeColors } from '@/hooks/use-theme';
 import { formatReportDate } from '@/lib/utils';
+import { resolveMediaUrl } from '@/services/api';
 import { useAuthStore } from '@/stores/use-auth-store';
 import { commonStyles, createSharedStyles } from '@/styles/common';
 import {
@@ -26,6 +27,7 @@ import {
 	STATUS_CONFIG,
 } from '@/utils/labels';
 import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -41,6 +43,7 @@ import { TabSwitcher } from '../common/tab-switcher';
 import { Tag } from '../common/tag';
 import AddWorkLogSheet from './add-work-log-sheet';
 import AssignTechnicianSheet from './assign-technician-sheet';
+import { EvidencePreviewModal } from './evidence-preview';
 import TransitionSheet, {
 	ReportTransitionAction,
 } from './report-transition-sheet';
@@ -88,6 +91,102 @@ function ManagerLink({
 				{label}
 			</StyledText>
 		</Pressable>
+	);
+}
+
+interface EvidenceImagesProps {
+	urls: string[];
+}
+
+function EvidenceImages({ urls }: EvidenceImagesProps) {
+	const styles = useStyles((c) => createStyles(c));
+	const { colors } = useThemeColors();
+	const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
+	const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+
+	const hasImageError = (url: string) => Boolean(imageErrors[url]);
+	const setImageError = (url: string) =>
+		setImageErrors((prev) => ({ ...prev, [url]: true }));
+
+	const renderImageCard = (url: string, index: number, total: number) => {
+		const isError = hasImageError(url);
+		const resolvedUrl = resolveMediaUrl(url);
+		return (
+			<Pressable
+				key={url}
+				onPress={() => setPreviewUrl(url)}
+				style={[
+					styles.evidenceCard,
+					total >= 2
+						? index === 0
+							? styles.evidenceCardFirst
+							: styles.evidenceCardSecond
+						: styles.evidenceCardSingle,
+				]}
+			>
+				{isError ? (
+					<View style={styles.evidenceCardErrorContent}>
+						<Ionicons
+							name="images-outline"
+							size={24}
+							color={colors.onSurfaceVariant}
+						/>
+						<StyledText
+							variant="captionSemiBold"
+							muted
+							style={{ textAlign: 'center' }}
+						>
+							No se pudo cargar.
+						</StyledText>
+					</View>
+				) : (
+					<Image
+						source={resolvedUrl ? { uri: resolvedUrl } : undefined}
+						style={styles.evidenceImage}
+						contentFit="cover"
+						transition={150}
+						onError={() => setImageError(url)}
+					/>
+				)}
+			</Pressable>
+		);
+	};
+
+	return (
+		<>
+			<View style={styles.evidenceContainer}>
+				{urls.length === 0 ? (
+					<View style={[styles.evidenceCard, styles.evidenceEmpty]}>
+						<Ionicons
+							name="images-outline"
+							size={24}
+							color={colors.onSurfaceVariant}
+						/>
+						<StyledText
+							variant="captionSemiBold"
+							muted
+							style={{ textAlign: 'center' }}
+						>
+							No se adjuntaron imágenes.
+						</StyledText>
+					</View>
+				) : urls.length >= 2 ? (
+					<View style={styles.evidenceStack}>
+						{renderImageCard(urls[0], 0, urls.length)}
+						{renderImageCard(urls[1], 1, urls.length)}
+					</View>
+				) : (
+					<View style={styles.evidenceSingle}>
+						{renderImageCard(urls[0], 0, 1)}
+					</View>
+				)}
+			</View>
+
+			<EvidencePreviewModal
+				url={previewUrl}
+				onClose={() => setPreviewUrl(null)}
+			/>
+		</>
 	);
 }
 
@@ -186,6 +285,8 @@ export default function ReportDetails({ report }: ReportDetailsProps) {
 	// ====================================================================================
 	return (
 		<View style={styles.container}>
+			<EvidenceImages urls={report.evidenceUrls} />
+
 			<Box contentStyle={styles.header}>
 				<View style={[commonStyles.rowBetween, { gap: spacing.sp3 }]}>
 					<StyledText
@@ -808,6 +909,28 @@ export function ReportDetailsSkeleton() {
 
 	return (
 		<View style={styles.container}>
+			{/* Evidence images */}
+			<View style={styles.skeletonEvidence}>
+				<View
+					style={[
+						styles.evidenceCard,
+						styles.evidenceCardSingle,
+						styles.skeletonEvidenceCard,
+					]}
+				>
+					<Skeleton width="100%" height={128} borderRadius={10} />
+				</View>
+				<View
+					style={[
+						styles.evidenceCard,
+						styles.evidenceCardSecond,
+						styles.skeletonEvidenceCard,
+					]}
+				>
+					<Skeleton width="100%" height={128} borderRadius={10} />
+				</View>
+			</View>
+
 			{/* Header card */}
 			<View
 				className="shadow-sm"
@@ -960,6 +1083,78 @@ const createStyles = (colors: ThemeColors) =>
 			gap: spacing.sp4,
 		},
 
+		// evidence
+		evidenceContainer: {
+			alignItems: 'center',
+		},
+		evidenceStack: {
+			position: 'relative',
+			width: 180,
+			height: 128,
+		},
+		evidenceSingle: {
+			position: 'relative',
+			width: 128,
+			height: 128,
+		},
+		evidenceCard: {
+			position: 'absolute',
+			top: 0,
+			width: 128,
+			height: 128,
+			borderRadius: 12,
+			borderWidth: 2,
+			borderStyle: 'solid',
+			borderColor: colors.outline,
+			backgroundColor: colors.surfaceContainerHigh,
+			overflow: 'hidden',
+			shadowColor: colors.shadow,
+			shadowOffset: { width: 2, height: 2 },
+			shadowOpacity: 1,
+			shadowRadius: 0,
+			elevation: 3,
+		},
+		evidenceCardFirst: {
+			left: 0,
+			zIndex: 10,
+			transform: [{ rotate: '-5deg' }],
+		},
+		evidenceCardSecond: {
+			right: 0,
+			transform: [{ rotate: '15deg' }],
+		},
+		evidenceCardSingle: {
+			left: 0,
+			right: 0,
+			transform: [{ rotate: '0deg' }],
+		},
+		evidenceCardErrorContent: {
+			flex: 1,
+			alignItems: 'center',
+			justifyContent: 'center',
+			gap: spacing.sp1,
+			padding: spacing.sp2,
+			borderStyle: 'dashed',
+			borderColor: colors.outline,
+			borderWidth: 2,
+		},
+		evidenceImage: {
+			width: '100%',
+			height: '100%',
+		},
+		evidenceEmpty: {
+			position: 'relative',
+			width: 'auto',
+			flexDirection: 'row',
+			alignItems: 'center',
+			justifyContent: 'center',
+			gap: spacing.sp2,
+			padding: spacing.sp4,
+			borderStyle: 'dashed',
+			borderColor: colors.outlineVariant,
+			borderWidth: 2,
+		},
+
 		// header
 		header: {
 			paddingInline: spacing.sp6,
@@ -1033,5 +1228,15 @@ const createStyles = (colors: ThemeColors) =>
 			flexDirection: 'row',
 			alignItems: 'center',
 			gap: spacing.sp2,
+		},
+		skeletonEvidence: {
+			position: 'relative',
+			alignSelf: 'center',
+			width: 180,
+			height: 128,
+		},
+		skeletonEvidenceCard: {
+			borderStyle: 'dashed',
+			borderColor: colors.outlineVariant,
 		},
 	});

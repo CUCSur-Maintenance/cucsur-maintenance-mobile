@@ -187,9 +187,6 @@ export function useReportTransition(id: string) {
 	});
 }
 
-/**
- * Agrega un registro de trabajo (work log) a un reporte.
- */
 export function useAddWorkLog(id: string) {
 	const queryClient = useQueryClient();
 
@@ -205,7 +202,6 @@ export function useAddWorkLog(id: string) {
 		},
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: reportKeys.view(id) });
-			queryClient.invalidateQueries({ queryKey: reportKeys.all });
 		},
 		meta: {
 			errorMessage: 'No se pudo agregar el registro de trabajo.',

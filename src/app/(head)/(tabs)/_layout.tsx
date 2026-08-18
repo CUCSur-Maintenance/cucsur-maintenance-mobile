@@ -38,10 +38,17 @@ export default function HeadTabsLayout() {
 					}}
 				/>
 				<Tabs.Screen
-					name="new-report"
+					name="new-fault"
 					options={{
-						title: 'Nuevo Reporte',
-						tabBarIcon: 'add-circle' as any,
+						title: 'Falla',
+						tabBarIcon: 'alert-circle' as any,
+					}}
+				/>
+				<Tabs.Screen
+					name="new-service"
+					options={{
+						title: 'Servicio',
+						tabBarIcon: 'document-text' as any,
 					}}
 				/>
 			</Tabs>

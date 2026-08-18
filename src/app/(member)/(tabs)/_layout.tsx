@@ -27,7 +27,7 @@ export default function MemberTabsLayout() {
 					name="new-fault"
 					options={{
 						title: 'Falla',
-						tabBarIcon: 'hammer' as any,
+						tabBarIcon: 'alert-circle' as any,
 					}}
 				/>
 				<Tabs.Screen

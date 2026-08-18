@@ -1,15 +1,17 @@
-import { Button } from '@/components/common/button';
 import Avatar from '@/components/common/avatar';
+import { Button } from '@/components/common/button';
 import { EmptyState } from '@/components/common/empty-state';
 import { FilterChip, FilterChipRow } from '@/components/common/filter-chip';
 import { Pagination } from '@/components/common/pagination';
 import { PullToRefresh } from '@/components/common/pull-to-refresh';
-import SectionTitle from '@/components/common/section-title';
 import StatCard from '@/components/common/stat-card';
 import StyledText from '@/components/common/styled-text';
+import { TabSwitcher } from '@/components/common/tab-switcher';
+import { Input } from '@/components/forms/input';
 import ReportCard, {
 	ReportCardListSkeleton,
 } from '@/components/reports/report-card';
+import KeyboardAvoidingView from '@/components/ui/keyboard-avoiding-view';
 import type { ThemeColors } from '@/constants/theme';
 import { useListReports } from '@/hooks/use-reports';
 import { useFaultsStats } from '@/hooks/use-stats';
@@ -50,6 +52,7 @@ export default function HeadHome() {
 	// fetch set up
 	// ==========================================
 	const [page, setPage] = useState(1);
+	const [search, setSearch] = useState('');
 	const [selectedReportType, setSelectedReportType] = useState<ReportType>(
 		ReportType.FAULT,
 	);
@@ -69,6 +72,11 @@ export default function HeadHome() {
 	// ==========================================
 	// handlers
 	// ==========================================
+	function handleSearch(text: string) {
+		setSearch(text);
+		setPage(1);
+	}
+
 	function handleReportTypeFilter(type: ReportType) {
 		if (type === selectedReportType) return;
 		setSelectedReportType(type);
@@ -127,6 +135,7 @@ export default function HeadHome() {
 		isRefetching: isReportsRefetching,
 	} = useListReports({
 		page,
+		search: search || undefined,
 		type: selectedReportType,
 		status: selectedStatus,
 		faultType: selectedFaultType,
@@ -151,243 +160,264 @@ export default function HeadHome() {
 	// RENDER
 	// ====================================================================================
 	return (
-		<PullToRefresh
-			refreshing={isReportsRefetching}
-			onRefresh={handleRefresh}
-		>
-			<ScrollView
-				contentContainerStyle={screenStyles.screen}
-				showsVerticalScrollIndicator={false}
+		<KeyboardAvoidingView style={{ flex: 1 }}>
+			<PullToRefresh
+				refreshing={isReportsRefetching}
+				onRefresh={handleRefresh}
 			>
-				{/* header */}
-				<View>
-					<View style={styles.avatarContainer}>
-						<Avatar
-							config={user?.avatar}
-							size={100}
-							shadowOffset={2}
-						/>
+				<ScrollView
+					contentContainerStyle={screenStyles.screen}
+					showsVerticalScrollIndicator={false}
+				>
+					{/* header */}
+					<View>
+						<View style={styles.avatarContainer}>
+							<Avatar
+								config={user?.avatar}
+								size={100}
+								shadowOffset={2}
+							/>
+						</View>
+						<StyledText style={styles.greeting} variant="super">
+							Hola, {user?.name.split(' ')[0] || 'Usuario'}
+						</StyledText>
+						<StyledText
+							style={sharedStyles.subtitle}
+							variant="bodySemiBold"
+							muted
+						>
+							Aquí esta tu resumen.
+						</StyledText>
 					</View>
-					<StyledText style={styles.greeting} variant="super">
-						Hola, {user?.name.split(' ')[0] || 'Usuario'}
-					</StyledText>
-					<StyledText
-						style={sharedStyles.subtitle}
-						variant="bodySemiBold"
-						muted
+
+					{/* Stats */}
+					<View style={styles.statsGrid}>
+						<View style={styles.statsRow}>
+							<StatCard
+								label="Totales"
+								value={stats?.total || 0}
+								iconName="bar-chart"
+								boxClassName="bg-primary"
+								className="shadow-sm"
+								isLoading={isStatsLoading}
+							/>
+							<StatCard
+								label="En atención"
+								value={stats?.inProgress || 0}
+								iconName="play-circle"
+								boxClassName="bg-brutalist-purple"
+								className="shadow-sm"
+								isLoading={isStatsLoading}
+							/>
+						</View>
+						<View style={styles.statsRow}>
+							<StatCard
+								label="Pendientes"
+								value={stats?.pending || 0}
+								iconName="hourglass"
+								boxClassName="bg-brutalist-orange"
+								className="shadow-sm"
+								isLoading={isStatsLoading}
+							/>
+							<StatCard
+								label="Resueltos"
+								value={stats?.resolved || 0}
+								iconName="checkmark-done"
+								boxClassName="bg-brutalist-green"
+								className="shadow-sm"
+								isLoading={isStatsLoading}
+							/>
+						</View>
+					</View>
+
+					{/* Type switcher */}
+					<TabSwitcher
+						value={selectedReportType}
+						onValueChange={(type) =>
+							handleReportTypeFilter(type as ReportType)
+						}
+						style={{ alignSelf: 'center' }}
 					>
-						Aquí esta tu resumen.
-					</StyledText>
-				</View>
-
-				{/* Stats */}
-				<View style={styles.statsGrid}>
-					<View style={styles.statsRow}>
-						<StatCard
-							label="Totales"
-							value={stats?.total || 0}
-							iconName="bar-chart"
-							boxClassName="bg-primary"
-							className="shadow-sm"
-							isLoading={isStatsLoading}
-						/>
-						<StatCard
-							label="En atención"
-							value={stats?.inProgress || 0}
-							iconName="play-circle"
-							boxClassName="bg-brutalist-purple"
-							className="shadow-sm"
-							isLoading={isStatsLoading}
-						/>
-					</View>
-					<View style={styles.statsRow}>
-						<StatCard
-							label="Pendientes"
-							value={stats?.pending || 0}
-							iconName="hourglass"
-							boxClassName="bg-brutalist-orange"
-							className="shadow-sm"
-							isLoading={isStatsLoading}
-						/>
-						<StatCard
-							label="Resueltos"
-							value={stats?.resolved || 0}
-							iconName="checkmark-done"
-							boxClassName="bg-brutalist-green"
-							className="shadow-sm"
-							isLoading={isStatsLoading}
-						/>
-					</View>
-				</View>
-
-				<SectionTitle
-					title="Reportes del Departamento"
-					subtitle="Aquí puedes ver todos los reportes y su estado actual."
-					indicatorClassName="bg-primary"
-				/>
-
-				{/* Filter Section */}
-				<View style={sharedStyles.filterSection}>
-					<FilterChipRow label="Estado:">
-						{(Object.keys(STATUS_CONFIG) as ReportStatus[]).map(
-							(s) => (
-								<FilterChip
-									key={s}
-									label={STATUS_CONFIG[s].label}
-									color={STATUS_CONFIG[s].color}
-									textColor={STATUS_CONFIG[s].textColor}
-									isSelected={selectedStatus === s}
-									onPress={() => handleStatusFilter(s)}
-								/>
-							),
-						)}
-					</FilterChipRow>
-
-					<FilterChipRow label="Tipo:">
-						<FilterChip
+						<TabSwitcher.Tab
+							value={ReportType.FAULT}
 							label="Fallas"
-							isSelected={selectedReportType === ReportType.FAULT}
-							onPress={() =>
-								handleReportTypeFilter(ReportType.FAULT)
-							}
 						/>
-						<FilterChip
+						<TabSwitcher.Tab
+							value={ReportType.SERVICE_REQUEST}
 							label="Servicios"
-							isSelected={
-								selectedReportType ===
-								ReportType.SERVICE_REQUEST
-							}
-							onPress={() =>
-								handleReportTypeFilter(
-									ReportType.SERVICE_REQUEST,
-								)
-							}
 						/>
-					</FilterChipRow>
+					</TabSwitcher>
 
-					{selectedReportType === ReportType.FAULT ? (
-						<>
-							<FilterChipRow label="Categoría:">
+					{/* Search */}
+					<Input>
+						<Input.Container>
+							<Input.Icon name="search-outline" />
+							<Input.Field
+								placeholder="Buscar..."
+								value={search}
+								onChangeText={handleSearch}
+								returnKeyType="search"
+							/>
+						</Input.Container>
+					</Input>
+
+					{/* Filter Section */}
+					<View style={sharedStyles.filterSection}>
+						<FilterChipRow label="Estado:">
+							{(Object.keys(STATUS_CONFIG) as ReportStatus[]).map(
+								(s) => (
+									<FilterChip
+										key={s}
+										label={STATUS_CONFIG[s].label}
+										color={STATUS_CONFIG[s].color}
+										textColor={STATUS_CONFIG[s].textColor}
+										isSelected={selectedStatus === s}
+										onPress={() => handleStatusFilter(s)}
+									/>
+								),
+							)}
+						</FilterChipRow>
+
+						{selectedReportType === ReportType.FAULT ? (
+							<>
+								<FilterChipRow label="Categoría:">
+									{(
+										Object.keys(
+											FAULT_TYPE_CONFIG,
+										) as FaultType[]
+									).map((f) => (
+										<FilterChip
+											key={f}
+											label={FAULT_TYPE_CONFIG[f].label}
+											icon={FAULT_TYPE_CONFIG[f].icon}
+											color={FAULT_TYPE_CONFIG[f].color}
+											textColor={
+												FAULT_TYPE_CONFIG[f].textColor
+											}
+											isSelected={selectedFaultType === f}
+											onPress={() =>
+												handleFaultTypeFilter(f)
+											}
+										/>
+									))}
+								</FilterChipRow>
+
+								<FilterChipRow label="Impacto:">
+									{(
+										Object.keys(
+											IMPACT_CONFIG,
+										) as ImpactLevel[]
+									).map((i) => (
+										<FilterChip
+											key={i}
+											label={IMPACT_CONFIG[i].label}
+											color={IMPACT_CONFIG[i].color}
+											textColor={
+												IMPACT_CONFIG[i].textColor
+											}
+											isSelected={selectedImpact === i}
+											onPress={() =>
+												handleImpactFilter(i)
+											}
+										/>
+									))}
+								</FilterChipRow>
+							</>
+						) : (
+							<FilterChipRow label="Servicio:">
 								{(
 									Object.keys(
-										FAULT_TYPE_CONFIG,
-									) as FaultType[]
-								).map((f) => (
+										SERVICE_TYPE_CONFIG,
+									) as ServiceType[]
+								).map((s) => (
 									<FilterChip
-										key={f}
-										label={FAULT_TYPE_CONFIG[f].label}
-										icon={FAULT_TYPE_CONFIG[f].icon}
-										color={FAULT_TYPE_CONFIG[f].color}
+										key={s}
+										label={SERVICE_TYPE_CONFIG[s].label}
+										icon={SERVICE_TYPE_CONFIG[s].icon}
+										color={SERVICE_TYPE_CONFIG[s].color}
 										textColor={
-											FAULT_TYPE_CONFIG[f].textColor
+											SERVICE_TYPE_CONFIG[s].textColor
 										}
-										isSelected={selectedFaultType === f}
-										onPress={() => handleFaultTypeFilter(f)}
+										isSelected={selectedServiceType === s}
+										onPress={() =>
+											handleServiceTypeFilter(s)
+										}
 									/>
 								))}
 							</FilterChipRow>
+						)}
 
-							<FilterChipRow label="Impacto:">
-								{(
-									Object.keys(IMPACT_CONFIG) as ImpactLevel[]
-								).map((i) => (
-									<FilterChip
-										key={i}
-										label={IMPACT_CONFIG[i].label}
-										color={IMPACT_CONFIG[i].color}
-										textColor={IMPACT_CONFIG[i].textColor}
-										isSelected={selectedImpact === i}
-										onPress={() => handleImpactFilter(i)}
-									/>
-								))}
-							</FilterChipRow>
-						</>
+						{hasActiveFilters && (
+							<View style={styles.clearButtonContainer}>
+								<Button
+									className="self-start"
+									onPress={handleClearFilters}
+								>
+									<Button.Icon>
+										<Ionicons
+											name="remove-circle"
+											size={14}
+											color="white"
+										/>
+									</Button.Icon>
+									<Button.Text>Limpiar</Button.Text>
+								</Button>
+							</View>
+						)}
+					</View>
+
+					{/* Reports List */}
+					{isReportsLoading ? (
+						<ReportCardListSkeleton count={4} />
+					) : reports.length === 0 ? (
+						<EmptyState
+							icon="document-text"
+							title={
+								hasActiveFilters
+									? 'Sin resultados'
+									: 'Sin reportes'
+							}
+							description={
+								hasActiveFilters
+									? 'Intenta ajustando los filtros.'
+									: 'Aún no hay reportes registrados.'
+							}
+						/>
 					) : (
-						<FilterChipRow label="Servicio:">
-							{(
-								Object.keys(
-									SERVICE_TYPE_CONFIG,
-								) as ServiceType[]
-							).map((s) => (
-								<FilterChip
-									key={s}
-									label={SERVICE_TYPE_CONFIG[s].label}
-									icon={SERVICE_TYPE_CONFIG[s].icon}
-									color={SERVICE_TYPE_CONFIG[s].color}
-									textColor={SERVICE_TYPE_CONFIG[s].textColor}
-									isSelected={selectedServiceType === s}
-									onPress={() => handleServiceTypeFilter(s)}
+						<View style={styles.list}>
+							{reports.map((report) => (
+								<ReportCard
+									key={report.id}
+									id={report.id}
+									status={report.status}
+									faultType={report.faultType || undefined}
+									serviceType={
+										report.serviceType || undefined
+									}
+									impact={report.impact}
+									location={report.location}
+									subcategory={report.subcategory}
+									createdAt={report.createdAt}
+									sede={report.sede}
+									type={report.type}
 								/>
 							))}
-						</FilterChipRow>
-					)}
-
-					{hasActiveFilters && (
-						<View style={styles.clearButtonContainer}>
-							<Button
-								className="self-start"
-								onPress={handleClearFilters}
-							>
-								<Button.Icon>
-									<Ionicons
-										name="remove-circle"
-										size={14}
-										color="white"
-									/>
-								</Button.Icon>
-								<Button.Text>Limpiar</Button.Text>
-							</Button>
 						</View>
 					)}
-				</View>
 
-				{/* Reports List */}
-				{isReportsLoading ? (
-					<ReportCardListSkeleton count={4} />
-				) : reports.length === 0 ? (
-					<EmptyState
-						icon="document-text"
-						title={
-							hasActiveFilters ? 'Sin resultados' : 'Sin reportes'
-						}
-						description={
-							hasActiveFilters
-								? 'Intenta ajustando los filtros.'
-								: 'Aún no hay reportes registrados.'
-						}
-					/>
-				) : (
-					<View style={styles.list}>
-						{reports.map((report) => (
-							<ReportCard
-								key={report.id}
-								id={report.id}
-								status={report.status}
-								faultType={report.faultType || undefined}
-								serviceType={report.serviceType || undefined}
-								impact={report.impact}
-								location={report.location}
-								subcategory={report.subcategory}
-								createdAt={report.createdAt}
-								sede={report.sede}
-								type={report.type}
-							/>
-						))}
-					</View>
-				)}
-
-				{meta && meta.lastPage > 1 && (
-					<Pagination
-						page={page}
-						lastPage={meta.lastPage}
-						hasNextPage={meta.hasNextPage}
-						hasPreviousPage={meta.hasPreviousPage}
-						isPending={isReportsLoading}
-						onPageChange={setPage}
-					/>
-				)}
-			</ScrollView>
-		</PullToRefresh>
+					{meta && meta.lastPage > 1 && (
+						<Pagination
+							page={page}
+							lastPage={meta.lastPage}
+							hasNextPage={meta.hasNextPage}
+							hasPreviousPage={meta.hasPreviousPage}
+							isPending={isReportsLoading}
+							onPageChange={setPage}
+						/>
+					)}
+				</ScrollView>
+			</PullToRefresh>
+		</KeyboardAvoidingView>
 	);
 }
 
