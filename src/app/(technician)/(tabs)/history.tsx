@@ -9,6 +9,7 @@ import ReportCard, {
 } from '@/components/reports/report-card';
 import { useListReports } from '@/hooks/use-reports';
 import { spacing, useStyles } from '@/hooks/use-theme';
+import { createSharedStyles } from '@/styles/common';
 import { ReportType } from '@/types/domain.types';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
