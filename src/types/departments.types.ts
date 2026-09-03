@@ -1,6 +1,9 @@
 import { AvatarConfig } from '@/constants/avatar-config';
 import { PaginationMeta } from './pagination.types';
 
+// ==========================================
+// get
+// ==========================================
 export type ApiDepartmentSummary = {
 	id: string;
 	name: string;
@@ -11,6 +14,7 @@ export type ApiDepartment = {
 	name: string;
 	isPublic: boolean;
 	enrollmentCode: string | null;
+	bannerId: string | null;
 	requiresApproval: boolean;
 	createdAt: string;
 	head: {
@@ -27,21 +31,7 @@ export type ApiDepartment = {
 };
 
 export type ApiDepartmentsListResponse = {
-	data: {
-		id: string;
-		name: string;
-		isPublic: boolean;
-		head: {
-			id: string;
-			name: string;
-			email: string;
-			avatar?: AvatarConfig | null;
-		} | null;
-		_count: {
-			members: number;
-			reports: number;
-		};
-	}[];
+	data: ApiDepartment[];
 	meta: PaginationMeta;
 };
 
@@ -49,9 +39,17 @@ export type ApiDepartmentsListResponse = {
 // update
 // ==========================================
 export type ApiUpdateDepartmentRequest = {
-	name: string;
+	name?: string;
 	isPublic?: boolean;
 	enrollmentCode?: string;
 	headUserId?: string;
 	requiresApproval?: boolean;
+};
+
+// ==========================================
+// create
+// ==========================================
+export type ApiCreateDepartmentResponse = {
+	success: true;
+	id: string;
 };

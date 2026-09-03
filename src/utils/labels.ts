@@ -84,6 +84,8 @@ export const SPECIALTY_LABELS: Record<TechnicianSpecialty, string> = {
 	[TechnicianSpecialty.PLUMBING]: 'Fontanero',
 	[TechnicianSpecialty.HVAC]: 'Climatización',
 	[TechnicianSpecialty.COMPUTER]: 'Soporte Técnico',
+	[TechnicianSpecialty.CLEANING]: 'Intendencia',
+	[TechnicianSpecialty.GARDENING]: 'Jardinería',
 	[TechnicianSpecialty.GENERAL]: 'Mantenimiento General',
 };
 
@@ -202,7 +204,7 @@ export const SERVICE_TYPE_CONFIG: Record<
 	},
 	[ServiceType.CLEANING]: {
 		label: 'Limpieza',
-		icon: 'trash-outline',
+		icon: 'color-wand-outline',
 		color: brand.brutalistGreen,
 		textColor: '#18181b',
 	},
@@ -247,10 +249,22 @@ export const TECHNICIAN_SPECIALTY_CONFIG: Record<
 		icon: 'desktop-outline',
 		color: brand.brutalistGreen,
 		textColor: '#18181b',
+  },
+  [TechnicianSpecialty.CLEANING]: {
+		label: 'Intendencia',
+		icon: 'color-wand-outline',
+		color: brand.brutalistCyan,
+		textColor: '#18181b',
+	},
+	[TechnicianSpecialty.GARDENING]: {
+		label: 'Jardinería',
+		icon: 'cut-outline',
+		color: brand.brutalistCyan,
+		textColor: '#18181b',
 	},
 	[TechnicianSpecialty.GENERAL]: {
 		label: 'Mantenimiento General',
-		icon: 'construct-outline',
+		icon: 'build-outline',
 		color: brand.brutalistOrange,
 		textColor: '#18181b',
 	},

@@ -45,9 +45,10 @@ export function UserDetails({ user }: UserDetailsProps) {
 	const [isEditing, setIsEditing] = useState(false);
 
 	const roleConfig = ROLE_CONFIG[user.role as Role];
-	const specialtyConfig = user.specialty
-		? TECHNICIAN_SPECIALTY_CONFIG[user.specialty as TechnicianSpecialty]
-		: null;
+	const specialtyConfigs = (user.specialties ?? []).map(
+		(specialty) =>
+			TECHNICIAN_SPECIALTY_CONFIG[specialty as TechnicianSpecialty],
+	);
 
 	// ==========================================
 	// form
@@ -124,15 +125,17 @@ export function UserDetails({ user }: UserDetailsProps) {
 						/>
 					)}
 
-					{/* SPECIALTY TAG */}
-					{user.role === Role.TECHNICIAN && specialtyConfig && (
-						<Tag
-							label={specialtyConfig.label}
-							icon={specialtyConfig.icon}
-							backgroundColor={specialtyConfig.color}
-							textColor={specialtyConfig.textColor}
-						/>
-					)}
+					{/* SPECIALTY TAGS */}
+					{user.role === Role.TECHNICIAN &&
+						specialtyConfigs.map((specialtyConfig) => (
+							<Tag
+								key={specialtyConfig.label}
+								label={specialtyConfig.label}
+								icon={specialtyConfig.icon}
+								backgroundColor={specialtyConfig.color}
+								textColor={specialtyConfig.textColor}
+							/>
+						))}
 
 					{/* STATUS TAG */}
 					<Tag
@@ -414,6 +417,8 @@ export function UserDetailsSkeleton() {
 				{/* Tags Placeholders */}
 				<View style={styles.tagsContainer}>
 					<Skeleton width={90} height={26} borderRadius={6} />
+					<Skeleton width={84} height={26} borderRadius={6} />
+					<Skeleton width={78} height={26} borderRadius={6} />
 					<Skeleton width={75} height={26} borderRadius={6} />
 				</View>
 

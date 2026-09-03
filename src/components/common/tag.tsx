@@ -8,7 +8,7 @@ import StyledText from './styled-text';
 type IoniconName = ComponentProps<typeof Ionicons>['name'];
 
 export interface TagProps {
-	label: string;
+	label?: string;
 	icon?: IoniconName;
 	backgroundColor?: string;
 	textColor?: string;
@@ -33,10 +33,8 @@ export function Tag({
 			className="shadow-brutalist-1"
 			style={[sharedStyles.tag, { backgroundColor: bg }, style]}
 		>
-			{icon && <Ionicons name={icon} size={14} color={fg} />}
-			<StyledText variant="captionSemiBold" style={{ color: fg }}>
-				{label}
-			</StyledText>
+      {icon && <Ionicons name={icon} size={14} color={fg} />}
+      {label && <StyledText variant="captionSemiBold" style={{ color: fg }}>{label}</StyledText>}
 		</View>
 	);
 }

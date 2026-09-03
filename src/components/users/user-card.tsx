@@ -23,7 +23,7 @@ interface UserCardProps {
 	} | null;
 	isActive: boolean;
 	avatarConfig: Partial<AvatarConfig> | null;
-	specialty: string | null;
+	specialties: TechnicianSpecialty[];
 }
 
 export default function UserCard({
@@ -34,7 +34,7 @@ export default function UserCard({
 	department,
 	isActive,
 	avatarConfig,
-	specialty,
+	specialties,
 }: UserCardProps) {
 	const styles = useStyles(createStyles);
 	const sharedStyles = useStyles(createSharedStyles);
@@ -87,7 +87,7 @@ export default function UserCard({
 
 			<View style={sharedStyles.divider} />
 
-			<View style={commonStyles.rowBetween}>
+			<View style={[commonStyles.rowBetween, { gap: spacing.sp3 }]}>
 				<Tag
 					label={ROLE_CONFIG[role].label}
 					icon={ROLE_CONFIG[role].icon}
@@ -95,30 +95,28 @@ export default function UserCard({
 					textColor={ROLE_CONFIG[role].textColor}
 				/>
 
-				{specialty && (
-					<Tag
-						label={
-							TECHNICIAN_SPECIALTY_CONFIG[
-								specialty as TechnicianSpecialty
-							].label
-						}
-						icon={
-							TECHNICIAN_SPECIALTY_CONFIG[
-								specialty as TechnicianSpecialty
-							].icon
-						}
-						backgroundColor={
-							TECHNICIAN_SPECIALTY_CONFIG[
-								specialty as TechnicianSpecialty
-							].color
-						}
-						textColor={
-							TECHNICIAN_SPECIALTY_CONFIG[
-								specialty as TechnicianSpecialty
-							].textColor
-						}
-					/>
-				)}
+        <View style={{ flexDirection: 'row', gap: spacing.sp1, flexWrap: 'wrap' }}>
+          {specialties.map((specialty) => (
+            <Tag
+              key={specialty}
+              icon={
+                TECHNICIAN_SPECIALTY_CONFIG[
+                  specialty as TechnicianSpecialty
+                ].icon
+              }
+              backgroundColor={
+                TECHNICIAN_SPECIALTY_CONFIG[
+                  specialty as TechnicianSpecialty
+                ].color
+              }
+              textColor={
+                TECHNICIAN_SPECIALTY_CONFIG[
+                  specialty as TechnicianSpecialty
+                ].textColor
+              }
+            />
+          ))}
+        </View>
 			</View>
 
 			<View style={sharedStyles.divider} />

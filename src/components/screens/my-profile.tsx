@@ -51,12 +51,15 @@ export default function MyProfileScreen() {
 	// config
 	// ==========================================
 	const roleConfig = user ? ROLE_CONFIG[user.role] : null;
-	const specialtyConfig =
-		user?.role === Role.TECHNICIAN && user?.specialty
-			? TECHNICIAN_SPECIALTY_CONFIG[
-					user?.specialty as TechnicianSpecialty
-				]
-			: null;
+	const specialtyConfigs =
+		user?.role === Role.TECHNICIAN
+			? (user.specialties ?? []).map(
+					(specialty) =>
+						TECHNICIAN_SPECIALTY_CONFIG[
+							specialty as TechnicianSpecialty
+						],
+				)
+			: [];
 
 	// ==========================================
 	// state
@@ -161,16 +164,6 @@ export default function MyProfileScreen() {
 								/>
 							)}
 
-							{/* SPECIALTY TAG */}
-							{specialtyConfig && (
-								<Tag
-									label={specialtyConfig.label}
-									icon={specialtyConfig.icon}
-									backgroundColor={specialtyConfig.color}
-									textColor={specialtyConfig.textColor}
-								/>
-							)}
-
 							{/* STATUS TAG */}
 							<Tag
 								label={user?.isActive ? 'Activo' : 'Inactivo'}
@@ -184,6 +177,42 @@ export default function MyProfileScreen() {
 								}
 							/>
 						</View>
+
+						{user?.role === Role.TECHNICIAN && (
+							<View style={sharedStyles.divider} />
+						)}
+
+						{user?.role === Role.TECHNICIAN && (
+							<>
+								<StyledText
+									variant="labelBold"
+									style={{ alignSelf: 'flex-start' }}
+								>
+									Especialidades:
+								</StyledText>
+								<View
+									style={{
+										flexDirection: 'row',
+										gap: spacing.sp1,
+										flexWrap: 'wrap',
+										alignSelf: 'flex-start',
+									}}
+								>
+									{specialtyConfigs.map((specialtyConfig) => (
+										<Tag
+											key={specialtyConfig.label}
+											icon={specialtyConfig.icon}
+											backgroundColor={
+												specialtyConfig.color
+											}
+											textColor={
+												specialtyConfig.textColor
+											}
+										/>
+									))}
+								</View>
+							</>
+						)}
 
 						<View style={sharedStyles.divider} />
 

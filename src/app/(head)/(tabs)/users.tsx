@@ -242,7 +242,7 @@ export default function HeadUsers() {
 									email={user.email}
 									role={user.role}
 									isActive={user.isActive}
-									specialty={user.specialty ?? null}
+									specialties={user.specialties ?? []}
 									avatarConfig={user.avatar ?? null}
 									department={user.department ?? null}
 								/>

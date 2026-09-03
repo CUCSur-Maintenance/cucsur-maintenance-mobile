@@ -1,5 +1,5 @@
 import type { AvatarConfig } from '@/constants/avatar-config';
-import { Role } from './domain.types';
+import { Role, TechnicianSpecialty } from './domain.types';
 import { PaginationMeta } from './pagination.types';
 
 // ==========================================
@@ -20,7 +20,7 @@ export type ApiUser = {
 	role: Role;
 	isActive: boolean;
 	avatar?: AvatarConfig | null;
-	specialty: string | null;
+	specialties: TechnicianSpecialty[];
 	department: {
 		id: string;
 		name: string;

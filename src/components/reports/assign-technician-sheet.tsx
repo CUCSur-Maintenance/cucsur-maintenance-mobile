@@ -167,11 +167,14 @@ export default function AssignTechnicianSheet({
 					) : (
 						technicians.map((tech) => {
 							const isSelected = selectedTechnicianId === tech.id;
-							const specialtyConfig = tech.specialty
-								? TECHNICIAN_SPECIALTY_CONFIG[
-										tech.specialty as TechnicianSpecialty
-									]
-								: null;
+							const specialtyConfigs = (
+								tech.specialties ?? []
+							).map(
+								(specialty) =>
+									TECHNICIAN_SPECIALTY_CONFIG[
+										specialty as TechnicianSpecialty
+									],
+							);
 
 							return (
 								<Pressable
@@ -212,8 +215,9 @@ export default function AssignTechnicianSheet({
 										</StyledText>
 									</View>
 
-									{specialtyConfig && (
+									{specialtyConfigs.map((specialtyConfig) => (
 										<Tag
+											key={specialtyConfig.label}
 											label={specialtyConfig.label}
 											icon={specialtyConfig.icon}
 											backgroundColor={
@@ -223,7 +227,7 @@ export default function AssignTechnicianSheet({
 												specialtyConfig.textColor
 											}
 										/>
-									)}
+									))}
 
 									{isSelected && (
 										<Ionicons

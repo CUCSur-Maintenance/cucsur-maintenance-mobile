@@ -127,7 +127,7 @@ export default function TechnicianHome() {
 		page,
 		search,
 		type: selectedReportType,
-		status: selectedStatus ?? 'ASSIGNED,IN_PROGRESS,RESOLVED',
+		status: selectedStatus ?? 'ASSIGNED,IN_PROGRESS,RESOLVED,APPROVED',
 		faultType: selectedFaultType,
 		serviceType: selectedServiceType,
 		impact: selectedImpact,
