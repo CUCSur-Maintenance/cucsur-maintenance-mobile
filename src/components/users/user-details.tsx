@@ -125,18 +125,6 @@ export function UserDetails({ user }: UserDetailsProps) {
 						/>
 					)}
 
-					{/* SPECIALTY TAGS */}
-					{user.role === Role.TECHNICIAN &&
-						specialtyConfigs.map((specialtyConfig) => (
-							<Tag
-								key={specialtyConfig.label}
-								label={specialtyConfig.label}
-								icon={specialtyConfig.icon}
-								backgroundColor={specialtyConfig.color}
-								textColor={specialtyConfig.textColor}
-							/>
-						))}
-
 					{/* STATUS TAG */}
 					<Tag
 						label={user.isActive ? 'Activo' : 'Inactivo'}
@@ -148,6 +136,36 @@ export function UserDetails({ user }: UserDetailsProps) {
 						textColor={user.isActive ? '#14532d' : '#7f1d1d'}
 					/>
 				</View>
+
+				{user?.role === Role.TECHNICIAN && (
+					<>
+						<View style={sharedStyles.divider} />
+						<StyledText
+							variant="labelBold"
+							style={{ alignSelf: 'flex-start' }}
+						>
+							Especialidades:
+						</StyledText>
+						<View
+							style={{
+								flexDirection: 'row',
+								gap: spacing.sp1,
+								flexWrap: 'wrap',
+								alignSelf: 'flex-start',
+							}}
+						>
+							{specialtyConfigs.map((specialtyConfig) => (
+								<Tag
+									key={specialtyConfig.label}
+									label={specialtyConfig.label}
+									icon={specialtyConfig.icon}
+									backgroundColor={specialtyConfig.color}
+									textColor={specialtyConfig.textColor}
+								/>
+							))}
+						</View>
+					</>
+				)}
 
 				<View style={sharedStyles.divider} />
 

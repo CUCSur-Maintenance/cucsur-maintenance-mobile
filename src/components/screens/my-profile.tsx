@@ -16,10 +16,10 @@ import { useUpdateMyAvatar, useUpdateMyProfile } from '@/hooks/use-users';
 import { formatJoinDate } from '@/lib/utils';
 import { MyProfileFormValues, myProfileSchema } from '@/schemas/users.zod';
 import { useAuthStore } from '@/stores/use-auth-store';
+import { createScreenStyles, createSharedStyles } from '@/styles/common';
 import { Role, TechnicianSpecialty } from '@/types/domain.types';
 import { ApiUpdateProfileRequest } from '@/types/users.types';
 import { ROLE_CONFIG, TECHNICIAN_SPECIALTY_CONFIG } from '@/utils/labels';
-import { createScreenStyles, createSharedStyles } from '@/styles/common';
 import { Ionicons } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
@@ -179,11 +179,8 @@ export default function MyProfileScreen() {
 						</View>
 
 						{user?.role === Role.TECHNICIAN && (
-							<View style={sharedStyles.divider} />
-						)}
-
-						{user?.role === Role.TECHNICIAN && (
 							<>
+								<View style={sharedStyles.divider} />
 								<StyledText
 									variant="labelBold"
 									style={{ alignSelf: 'flex-start' }}
