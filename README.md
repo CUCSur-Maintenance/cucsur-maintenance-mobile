@@ -1,56 +1,100 @@
-# Welcome to your Expo app 👋
+<p>
+  <img src="./logo.png" alt="CUCSur Reportes Logo" width="120" />
+</p>
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+<h1>CUCSur Maintenance Mobile</h1>
 
-## Get started
+<p>
+  Cross-platform mobile application (iOS, Android & Web) for the <strong>University Maintenance & Service Reporting System</strong> at Centro Universitario de la Costa Sur (CUCSur).
+</p>
 
-1. Install dependencies
+<p>
+  <img src="./mobile.png" alt="CUCSur Reportes Mobile Preview" width="100%" />
+</p>
 
-    ```bash
-    npm install
-    ```
+---
 
-2. Start the app
+## Overview
 
-    ```bash
-    npx expo start
-    ```
+**CUCSur Reportes Mobile** brings the university's maintenance and service request workflows to mobile devices, enabling fast reporting with camera/gallery evidence capture and role-specific dashboards.
 
-In the output, you'll find options to open the app in a
+### Core Workflows
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- **Maintenance Faults (`FAULT`):** Reported by a Member → reviewed by the **Department Head** (24-hour SLA auto-escalation to General Services if unactioned) → assigned by the **Manager** to a specialist **Technician** → resolved and closed.
+- **Service Requests (`SERVICE`):** Everyday requests (water jugs, cleaning, supplies, furniture loans) bypass Department Head approval and route directly to the **Manager** queue.
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### User Roles
 
-## Get a fresh project
+- **Member:** Creates fault/service reports with photo evidence, tracks status, and cancels own reports.
+- **Department Head:** Reviews, approves, or rejects fault reports from their department and monitors department activity.
+- **Technician:** Views assigned tasks, updates task status, logs work notes, and uploads resolution evidence.
+- **Manager (General Services):** Monitors all queues, assigns technicians by specialty, manages users, departments, and access codes, and views statistics.
 
-When you're ready, run:
+---
+
+## Tech Stack
+
+- **Framework:** [Expo](https://expo.dev/) (SDK 58) + React Native (`0.88`) + React (`19.3`) + TypeScript
+- **Navigation:** Expo Router (`src/app/`) with role-based route groups
+- **Styling:** Tailwind CSS v4 + [Uniwind](https://github.com/uniwind-dev/uniwind)
+- **State & Data Fetching:** Zustand (`use-auth-store.ts`), TanStack React Query, Axios
+- **Forms & Validation:** React Hook Form + Zod (`@hookform/resolvers`)
+- **Native Capabilities:** `expo-secure-store` (JWT storage), `expo-image-picker`, `expo-image-manipulator`, `expo-haptics`, `expo-blur`, `@shopify/react-native-skia`
+
+---
+
+## Getting Started
+
+### 1. Install dependencies
 
 ```bash
-npm run reset-project
+pnpm install
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+### 2. Configure environment variables
 
-### Other setup steps
+```bash
+cp .env.template .env
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+| Variable              | Description               | Example                     |
+| :-------------------- | :------------------------ | :-------------------------- |
+| `EXPO_PUBLIC_API_URL` | Backend REST API base URL | `http://localhost:4000/api` |
 
-## Learn more
+> **Tip:** When testing on a physical device or emulator, replace `localhost` with your machine's local network IP address (or `10.0.2.2` for the Android emulator).
 
-To learn more about developing your project with Expo, look at the following resources:
+### 3. Start the app
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+pnpm start     # Start Expo dev server
+pnpm android   # Run on Android emulator / device
+pnpm ios       # Run on iOS simulator / device
+pnpm web       # Run in web browser
+pnpm lint      # Run Expo ESLint checks
+```
 
-## Join the community
+---
 
-Join our community of developers creating universal apps.
+## Project Structure
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```text
+reportes-mobile/
+├── src/
+│   ├── app/
+│   │   ├── _layout.tsx         # Root Expo Router layout
+│   │   ├── index.tsx           # Entry redirect based on auth & role
+│   │   ├── auth.tsx            # Login, registration & access-code flow
+│   │   ├── (member)/           # Member screens
+│   │   ├── (head)/             # Department Head screens
+│   │   ├── (technician)/       # Technician screens
+│   │   └── (manager)/          # Manager screens
+│   ├── components/             # Common, forms, reports, departments, users, notifications, UI
+│   ├── constants/              # Subcategories, campus options, theme, avatar config
+│   ├── context/                # Alert & blur contexts
+│   ├── hooks/                  # React Query hooks (reports, users, departments, stats, notifications)
+│   ├── schemas/                # Zod schemas for auth, reports, users, departments
+│   ├── services/api.ts         # Axios API client with JWT interceptor
+│   └── stores/                 # Zustand auth store (expo-secure-store)
+├── assets/                     # App icons, splash screen, fonts, images
+└── app.json                    # Expo app configuration
+```
