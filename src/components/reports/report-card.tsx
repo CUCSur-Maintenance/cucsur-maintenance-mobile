@@ -19,10 +19,10 @@ import {
 	SERVICE_TYPE_CONFIG,
 	STATUS_CONFIG,
 } from '@/utils/labels';
+import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { Box } from '../common/box';
 import StyledText from '../common/styled-text';
-import { useRouter } from 'expo-router';
 
 interface ReportCardProps {
 	id: string;
@@ -73,7 +73,7 @@ export default function ReportCard({
 	return (
 		<Box
 			shadowOffset={0.5}
-			borderRadius={12}
+			borderRadius={16}
 			contentStyle={styles.card}
 			onPress={handlePress}
 		>

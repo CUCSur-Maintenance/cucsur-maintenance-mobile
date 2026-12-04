@@ -1,7 +1,10 @@
 import Avatar from '@/components/common/avatar';
-import { Button } from '@/components/common/button';
 import { EmptyState } from '@/components/common/empty-state';
-import { FilterChip, FilterChipRow } from '@/components/common/filter-chip';
+import { FilterChip, FilterChipGroup } from '@/components/common/filter-chip';
+import {
+	FilterDrawerBar,
+	type ActiveFilterItem,
+} from '@/components/common/filter-drawer-bar';
 import { Pagination } from '@/components/common/pagination';
 import { PullToRefresh } from '@/components/common/pull-to-refresh';
 import StatCard from '@/components/common/stat-card';
@@ -32,7 +35,6 @@ import {
 	SERVICE_TYPE_CONFIG,
 	STATUS_CONFIG,
 } from '@/utils/labels';
-import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -111,6 +113,7 @@ export default function HeadHome() {
 	}
 
 	function handleClearFilters() {
+		setSearch('');
 		setSelectedStatus(undefined);
 		setSelectedFaultType(undefined);
 		setSelectedServiceType(undefined);
@@ -118,12 +121,40 @@ export default function HeadHome() {
 		setPage(1);
 	}
 
-	const hasActiveFilters = Boolean(
-		selectedStatus !== undefined ||
-		selectedFaultType !== undefined ||
-		selectedServiceType !== undefined ||
-		selectedImpact !== undefined,
-	);
+	const activeFilters: ActiveFilterItem[] = (
+		[
+			selectedStatus !== undefined && {
+				key: 'status',
+				label: STATUS_CONFIG[selectedStatus].label,
+				color: STATUS_CONFIG[selectedStatus].color,
+				textColor: STATUS_CONFIG[selectedStatus].textColor,
+				onRemove: () => handleStatusFilter(selectedStatus),
+			},
+			selectedFaultType !== undefined && {
+				key: 'faultType',
+				label: FAULT_TYPE_CONFIG[selectedFaultType].label,
+				color: FAULT_TYPE_CONFIG[selectedFaultType].color,
+				textColor: FAULT_TYPE_CONFIG[selectedFaultType].textColor,
+				onRemove: () => handleFaultTypeFilter(selectedFaultType),
+			},
+			selectedServiceType !== undefined && {
+				key: 'serviceType',
+				label: SERVICE_TYPE_CONFIG[selectedServiceType].label,
+				color: SERVICE_TYPE_CONFIG[selectedServiceType].color,
+				textColor: SERVICE_TYPE_CONFIG[selectedServiceType].textColor,
+				onRemove: () => handleServiceTypeFilter(selectedServiceType),
+			},
+			selectedImpact !== undefined && {
+				key: 'impact',
+				label: IMPACT_CONFIG[selectedImpact].label,
+				color: IMPACT_CONFIG[selectedImpact].color,
+				textColor: IMPACT_CONFIG[selectedImpact].textColor,
+				onRemove: () => handleImpactFilter(selectedImpact),
+			},
+		] as (ActiveFilterItem | false)[]
+	).filter((item): item is ActiveFilterItem => Boolean(item));
+
+	const hasActiveFilters = Boolean(search || activeFilters.length > 0);
 
 	// ==========================================
 	// fetch
@@ -261,9 +292,15 @@ export default function HeadHome() {
 						</Input.Container>
 					</Input>
 
-					{/* Filter Section */}
-					<View style={sharedStyles.filterSection}>
-						<FilterChipRow label="Estado:">
+					{/* Compact Filter Bar + BottomSheet */}
+					<FilterDrawerBar
+						activeFilters={activeFilters}
+						hasActiveFilters={hasActiveFilters}
+						onClearAll={handleClearFilters}
+						sheetTitle="Filtrar reportes"
+						totalResults={meta?.total}
+					>
+						<FilterChipGroup label="Estado:">
 							{(Object.keys(STATUS_CONFIG) as ReportStatus[]).map(
 								(s) => (
 									<FilterChip
@@ -276,11 +313,11 @@ export default function HeadHome() {
 									/>
 								),
 							)}
-						</FilterChipRow>
+						</FilterChipGroup>
 
 						{selectedReportType === ReportType.FAULT ? (
 							<>
-								<FilterChipRow label="Categoría:">
+								<FilterChipGroup label="Categoría:">
 									{(
 										Object.keys(
 											FAULT_TYPE_CONFIG,
@@ -300,9 +337,9 @@ export default function HeadHome() {
 											}
 										/>
 									))}
-								</FilterChipRow>
+								</FilterChipGroup>
 
-								<FilterChipRow label="Impacto:">
+								<FilterChipGroup label="Impacto:">
 									{(
 										Object.keys(
 											IMPACT_CONFIG,
@@ -321,10 +358,10 @@ export default function HeadHome() {
 											}
 										/>
 									))}
-								</FilterChipRow>
+								</FilterChipGroup>
 							</>
 						) : (
-							<FilterChipRow label="Servicio:">
+							<FilterChipGroup label="Servicio:">
 								{(
 									Object.keys(
 										SERVICE_TYPE_CONFIG,
@@ -344,27 +381,9 @@ export default function HeadHome() {
 										}
 									/>
 								))}
-							</FilterChipRow>
+							</FilterChipGroup>
 						)}
-
-						{hasActiveFilters && (
-							<View style={styles.clearButtonContainer}>
-								<Button
-									className="self-start"
-									onPress={handleClearFilters}
-								>
-									<Button.Icon>
-										<Ionicons
-											name="remove-circle"
-											size={14}
-											color="white"
-										/>
-									</Button.Icon>
-									<Button.Text>Limpiar</Button.Text>
-								</Button>
-							</View>
-						)}
-					</View>
+					</FilterDrawerBar>
 
 					{/* Reports List */}
 					{isReportsLoading ? (
@@ -440,9 +459,5 @@ const createStyles = (colors: ThemeColors) =>
 		},
 		list: {
 			gap: spacing.sp3,
-		},
-		clearButtonContainer: {
-			paddingInline: spacing.sp4,
-			paddingTop: spacing.sp4,
 		},
 	});

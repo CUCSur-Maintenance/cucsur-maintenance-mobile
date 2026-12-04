@@ -48,7 +48,7 @@ export default function UserCard({
 	return (
 		<Box
 			shadowOffset={0.5}
-			borderRadius={12}
+			borderRadius={16}
 			contentStyle={styles.card}
 			onPress={handlePress}
 		>
@@ -95,28 +95,34 @@ export default function UserCard({
 					textColor={ROLE_CONFIG[role].textColor}
 				/>
 
-        <View style={{ flexDirection: 'row', gap: spacing.sp1, flexWrap: 'wrap' }}>
-          {specialties.map((specialty) => (
-            <Tag
-              key={specialty}
-              icon={
-                TECHNICIAN_SPECIALTY_CONFIG[
-                  specialty as TechnicianSpecialty
-                ].icon
-              }
-              backgroundColor={
-                TECHNICIAN_SPECIALTY_CONFIG[
-                  specialty as TechnicianSpecialty
-                ].color
-              }
-              textColor={
-                TECHNICIAN_SPECIALTY_CONFIG[
-                  specialty as TechnicianSpecialty
-                ].textColor
-              }
-            />
-          ))}
-        </View>
+				<View
+					style={{
+						flexDirection: 'row',
+						gap: spacing.sp1,
+						flexWrap: 'wrap',
+					}}
+				>
+					{specialties.map((specialty) => (
+						<Tag
+							key={specialty}
+							icon={
+								TECHNICIAN_SPECIALTY_CONFIG[
+									specialty as TechnicianSpecialty
+								].icon
+							}
+							backgroundColor={
+								TECHNICIAN_SPECIALTY_CONFIG[
+									specialty as TechnicianSpecialty
+								].color
+							}
+							textColor={
+								TECHNICIAN_SPECIALTY_CONFIG[
+									specialty as TechnicianSpecialty
+								].textColor
+							}
+						/>
+					))}
+				</View>
 			</View>
 
 			<View style={sharedStyles.divider} />

@@ -78,8 +78,9 @@ export const createSharedStyles = (colors: ThemeColors) =>
 			marginRight: spacing.sp4,
 		},
 		filterChip: {
-			paddingBlock: spacing.sp1_5,
-			paddingInline: spacing.sp2,
+			minHeight: 40,
+			paddingBlock: spacing.sp2,
+			paddingInline: spacing.sp3,
 		},
 	});
 

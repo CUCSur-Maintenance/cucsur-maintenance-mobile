@@ -249,8 +249,8 @@ export const TECHNICIAN_SPECIALTY_CONFIG: Record<
 		icon: 'desktop-outline',
 		color: brand.brutalistGreen,
 		textColor: '#18181b',
-  },
-  [TechnicianSpecialty.CLEANING]: {
+	},
+	[TechnicianSpecialty.CLEANING]: {
 		label: 'Intendencia',
 		icon: 'color-wand-outline',
 		color: brand.brutalistCyan,

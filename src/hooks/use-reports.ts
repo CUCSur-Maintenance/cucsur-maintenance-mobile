@@ -147,6 +147,7 @@ export type ReportTransitionStatus =
 	| 'IN_PROGRESS'
 	| 'RESOLVED'
 	| 'CLOSED'
+	| 'REOPENED'
 	| 'CANCELLED'
 	| 'APPROVED'
 	| 'REJECTED';
@@ -155,6 +156,7 @@ const TRANSITION_ENDPOINTS: Record<ReportTransitionStatus, string> = {
 	IN_PROGRESS: '/start',
 	RESOLVED: '/resolve',
 	CLOSED: '/close',
+	REOPENED: '/reopen',
 	CANCELLED: '/cancel',
 	APPROVED: '/approve',
 	REJECTED: '/reject',

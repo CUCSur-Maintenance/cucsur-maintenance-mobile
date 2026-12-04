@@ -12,6 +12,7 @@ export type ReportTransitionAction =
 	| 'IN_PROGRESS'
 	| 'RESOLVED'
 	| 'CLOSED'
+	| 'REOPENED'
 	| 'CANCELLED';
 
 interface TransitionSheetProps {
@@ -30,6 +31,7 @@ const TRANSITION_CONFIG: Record<
 		confirmLabel: string;
 		confirmVariant?: 'primary' | 'danger' | 'nothing';
 		commentRequired: boolean;
+		commentMaxLength?: number;
 		commentLabel: string;
 		placeholder: string;
 	}
@@ -52,6 +54,7 @@ const TRANSITION_CONFIG: Record<
 		commentLabel: 'Motivo del rechazo',
 		placeholder: 'Describe el motivo (mínimo 5 caracteres)...',
 		commentRequired: true,
+		commentMaxLength: 250,
 	},
 	IN_PROGRESS: {
 		title: 'Iniciar Trabajo',
@@ -79,6 +82,17 @@ const TRANSITION_CONFIG: Record<
 		commentLabel: 'Comentario (opcional)',
 		placeholder: 'Escribe un comentario (5 a 500 caracteres)...',
 		commentRequired: false,
+	},
+	REOPENED: {
+		title: 'Reabrir Reporte',
+		description:
+			'El reporte volverá a estado "En Progreso" para que el técnico atienda las observaciones.',
+		confirmLabel: 'Reabrir',
+		confirmVariant: 'danger',
+		commentLabel: 'Motivo de la reapertura',
+		placeholder: 'Describe el motivo (5 a 500 caracteres)...',
+		commentRequired: true,
+		commentMaxLength: 500,
 	},
 	CANCELLED: {
 		title: 'Cancelar Reporte',
@@ -117,12 +131,12 @@ function TransitionForm({
 		}
 
 		if (trimmed) {
-			const max = config.commentRequired ? 250 : 500;
+			const max = config.commentMaxLength ?? 500;
 			if (trimmed.length < 5 || trimmed.length > max) {
 				setError(
 					config.commentRequired
-						? 'El motivo debe tener entre 5 y 250 caracteres.'
-						: 'El comentario debe tener entre 5 y 500 caracteres.',
+						? `El motivo debe tener entre 5 y ${max} caracteres.`
+						: `El comentario debe tener entre 5 y ${max} caracteres.`,
 				);
 				return;
 			}

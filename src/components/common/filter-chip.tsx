@@ -1,10 +1,23 @@
+import { rounded } from '@/constants/theme';
 import { useHaptics } from '@/hooks/use-haptics';
-import { useStyles, useThemeColors } from '@/hooks/use-theme';
+import {
+	spacing,
+	ThemeColors,
+	useStyles,
+	useThemeColors,
+} from '@/hooks/use-theme';
 import { createSharedStyles } from '@/styles/common';
 import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps, ReactNode } from 'react';
-import { Pressable, ScrollView } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Animated, {
+	useAnimatedStyle,
+	useSharedValue,
+	withSpring,
+} from 'react-native-reanimated';
 import StyledText from './styled-text';
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 type IoniconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -28,6 +41,11 @@ export function FilterChip({
 	const sharedStyles = useStyles((c) => createSharedStyles(c));
 	const { colors } = useThemeColors();
 	const haptics = useHaptics();
+	const pressScale = useSharedValue(1);
+
+	const animatedStyle = useAnimatedStyle(() => ({
+		transform: [{ scale: pressScale.value }],
+	}));
 
 	const backgroundColor = isSelected
 		? (color ?? colors.inverseSurfaceContainerHigh)
@@ -37,16 +55,31 @@ export function FilterChip({
 		: colors.onSurface;
 
 	return (
-		<Pressable
+		<AnimatedPressable
+			onPressIn={() => {
+				pressScale.value = withSpring(0.96, {
+					damping: 26,
+					stiffness: 500,
+				});
+			}}
+			onPressOut={() => {
+				pressScale.value = withSpring(1, {
+					damping: 26,
+					stiffness: 450,
+				});
+			}}
 			onPress={() => {
 				onPress();
 				haptics.light();
 			}}
-			className="shadow-brutalist-1"
+			accessibilityRole="button"
+			accessibilityState={{ selected: isSelected }}
+			className={isSelected ? 'shadow-brutalist-1' : undefined}
 			style={[
 				sharedStyles.tag,
 				sharedStyles.filterChip,
 				{ backgroundColor },
+				animatedStyle,
 			]}
 		>
 			{icon && <Ionicons name={icon} size={14} color={foregroundColor} />}
@@ -56,7 +89,26 @@ export function FilterChip({
 			>
 				{label}
 			</StyledText>
-		</Pressable>
+		</AnimatedPressable>
+	);
+}
+
+export function FilterChipGroup({
+	label,
+	children,
+}: {
+	label: string;
+	children: ReactNode;
+}) {
+	const styles = useStyles((c) => createStyles(c));
+
+	return (
+		<View style={{ gap: spacing.sp2 }}>
+			<StyledText variant="labelBold" muted>
+				{label}
+			</StyledText>
+			<View style={styles.filterSection}>{children}</View>
+		</View>
 	);
 }
 
@@ -86,3 +138,15 @@ export function FilterChipRow({
 		</ScrollView>
 	);
 }
+
+const createStyles = (colors: ThemeColors) =>
+	StyleSheet.create({
+		filterSection: {
+			flexDirection: 'row',
+			flexWrap: 'wrap',
+			gap: spacing.sp3,
+			backgroundColor: colors.surfaceContainerHighest,
+			padding: spacing.sp4,
+			borderRadius: rounded.rnd3xl,
+		},
+	});

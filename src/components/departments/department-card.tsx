@@ -49,7 +49,7 @@ export default function DepartmentCard({
 	return (
 		<Box
 			shadowOffset={0.5}
-			borderRadius={12}
+			borderRadius={16}
 			contentStyle={styles.card}
 			onPress={handlePress}
 		>
