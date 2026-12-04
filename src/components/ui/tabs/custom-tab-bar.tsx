@@ -1,4 +1,4 @@
-import { BottomTabBarProps } from 'expo-router/build/react-navigation/bottom-tabs';
+import { BottomTabBarProps } from 'expo-router/tabs';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DynamicTabButton } from './dynamic-tab-button';
@@ -6,7 +6,8 @@ import { DynamicTabButton } from './dynamic-tab-button';
 export function CustomTabBar({
 	state,
 	descriptors,
-	navigation,
+	emitter,
+	navigateToTab,
 }: BottomTabBarProps) {
 	const insets = useSafeAreaInsets();
 
@@ -51,14 +52,14 @@ export function CustomTabBar({
 				const isFocused = state.index === index;
 
 				const onPress = () => {
-					const event = navigation.emit({
+					const event = emitter.emit({
 						type: 'tabPress',
 						target: route.key,
 						canPreventDefault: true,
 					});
 
 					if (!isFocused && !event.defaultPrevented) {
-						navigation.navigate(route.name, route.params);
+						navigateToTab(route.key);
 					}
 				};
 

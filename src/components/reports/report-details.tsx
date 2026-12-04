@@ -231,6 +231,7 @@ export default function ReportDetails({ report }: ReportDetailsProps) {
 		report.status === ReportStatus.IN_PROGRESS &&
 		(isManager || isAssignedTechnician);
 	const canClose = report.status === ReportStatus.RESOLVED && isManager;
+	const canReopen = report.status === ReportStatus.RESOLVED && isManager;
 	const canCancel = isManager
 		? report.status === ReportStatus.PENDING_APPROVAL ||
 			report.status === ReportStatus.APPROVED
@@ -320,6 +321,7 @@ export default function ReportDetails({ report }: ReportDetailsProps) {
 				{canStart ||
 				canResolve ||
 				canClose ||
+				canReopen ||
 				canCancel ||
 				canApprove ||
 				canReject ? (
@@ -355,6 +357,18 @@ export default function ReportDetails({ report }: ReportDetailsProps) {
 							>
 								<Button.Text className="uppercase">
 									Cerrar Reporte
+								</Button.Text>
+							</Button>
+						)}
+
+						{canReopen && (
+							<Button
+								variant="danger"
+								onPress={() => setTransitionAction('REOPENED')}
+								disabled={transitionMutation.isPending}
+							>
+								<Button.Text className="uppercase">
+									Reabrir
 								</Button.Text>
 							</Button>
 						)}
@@ -795,19 +809,39 @@ export default function ReportDetails({ report }: ReportDetailsProps) {
 								<StyledText variant="captionSemiBold">
 									Cambio por
 								</StyledText>
-								<Avatar
-									config={historyItem.changedBy.avatar}
-									shape="circle"
-									size="sm"
-									borderWidth={0}
-									showShadow={false}
-								/>
-								<ManagerLink
-									label={historyItem.changedBy.name}
-									href={`/users/${historyItem.changedBy.id}`}
-									isManager={user?.role === Role.MANAGER}
-									variant="captionBold"
-								/>
+								{historyItem.changedBy ? (
+									<>
+										<Avatar
+											config={historyItem.changedBy.avatar}
+											shape="circle"
+											size="sm"
+											borderWidth={0}
+											showShadow={false}
+										/>
+										<ManagerLink
+											label={historyItem.changedBy.name}
+											href={`/users/${historyItem.changedBy.id}`}
+											isManager={user?.role === Role.MANAGER}
+											variant="captionBold"
+										/>
+									</>
+								) : (
+									<View
+										style={[
+											commonStyles.rowCenter,
+											{ gap: spacing.sp1 },
+										]}
+									>
+										<Ionicons
+											name="time-outline"
+											size={14}
+											color={colors.onSurfaceVariant}
+										/>
+										<StyledText variant="captionBold">
+											Sistema / Escalación automática de SLA
+										</StyledText>
+									</View>
+								)}
 							</View>
 						</Box>
 					))

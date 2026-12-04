@@ -11,7 +11,13 @@ import {
 import { brand, spacing, ThemeColors } from '@/constants/theme';
 import { useStyles } from '@/hooks/use-theme';
 import { Ionicons } from '@expo/vector-icons';
-import React, { useCallback, useMemo, useState } from 'react';
+import React, {
+	startTransition,
+	useCallback,
+	useEffect,
+	useMemo,
+	useState,
+} from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 export interface AvatarEditorProps {
@@ -60,18 +66,35 @@ interface OptionCardProps {
 	slot: SlotKey;
 	isSelected: boolean;
 	label: string;
-	previewConfig: AvatarConfig;
+	skin: string;
+	hair: string;
+	clothes: string;
+	styles: ReturnType<typeof createStyles>;
 	onSelect: (optId: string) => void;
 }
 
 const OptionCard = React.memo(function OptionCard({
 	optId,
+	slot,
 	isSelected,
 	label,
-	previewConfig,
+	skin,
+	hair,
+	clothes,
+	styles,
 	onSelect,
 }: OptionCardProps) {
-	const styles = useStyles(createStyles);
+	const previewConfig = useMemo<AvatarConfig>(
+		() => ({
+			...DEFAULT_AVATAR,
+			skin,
+			hair,
+			clothes,
+			[slot]: optId,
+			background: 'transparent',
+		}),
+		[slot, optId, skin, hair, clothes],
+	);
 
 	return (
 		<Pressable
@@ -118,6 +141,8 @@ export default function AvatarEditor({
 
 	// Pestaña activa de partes
 	const [activeSlot, setActiveSlot] = useState<SlotKey>('head');
+	// Diferir el montaje de la grilla pesada de SVGs hasta después del primer frame al abrir
+	const [isGridReady, setIsGridReady] = useState(false);
 
 	// Sincronizar estado local al abrir (ajuste durante render)
 	const [lastIsOpen, setLastIsOpen] = useState(isOpen);
@@ -128,8 +153,19 @@ export default function AvatarEditor({
 				...DEFAULT_AVATAR,
 				...initialConfig,
 			});
+			setIsGridReady(false);
+		} else {
+			setIsGridReady(false);
 		}
 	}
+
+	useEffect(() => {
+		if (!isOpen) return;
+		const frameId = requestAnimationFrame(() => {
+			setIsGridReady(true);
+		});
+		return () => cancelAnimationFrame(frameId);
+	}, [isOpen]);
 
 	// Colores activos según la parte seleccionada
 	const activeColors = useMemo(() => {
@@ -199,50 +235,65 @@ export default function AvatarEditor({
 			isOpen={isOpen}
 			onClose={onClose}
 			title="¡Personaliza tu Avatar!"
+			snapPoints={['88%']}
 		>
-			<ScrollView
-				showsVerticalScrollIndicator={false}
-				contentContainerStyle={styles.scrollContent}
-			>
-				{/* Vista Previa y Botón Aleatorio */}
-				<View style={styles.previewBlock}>
-					<Avatar
-						config={localConfig}
-						size="xl"
-						showShadow
-						shape="circle"
-						shadowOffset={2}
-					/>
+			{isOpen && (
+				<>
+					<ScrollView
+						style={styles.scroll}
+						showsVerticalScrollIndicator={false}
+						keyboardShouldPersistTaps="handled"
+						nestedScrollEnabled
+						contentContainerStyle={styles.scrollContent}
+					>
+						{/* Vista Previa y Botón Aleatorio */}
+						<View style={styles.previewBlock}>
+							<Avatar
+								config={localConfig}
+								size="xl"
+								showShadow
+								shape="circle"
+								shadowOffset={2}
+							/>
 
-					<Button onPress={handleRandomize}>
-						<Button.Icon>
-							<Ionicons name="shuffle" size={18} color="white" />
-						</Button.Icon>
-						<Button.Text className="uppercase">
-							Aleatorio
-						</Button.Text>
-					</Button>
-				</View>
+							<Button onPress={handleRandomize}>
+								<Button.Icon>
+									<Ionicons
+										name="shuffle"
+										size={18}
+										color="white"
+									/>
+								</Button.Icon>
+								<Button.Text className="uppercase">
+									Aleatorio
+								</Button.Text>
+							</Button>
+						</View>
 
-				{/* Pestañas de Partes */}
-				<ScrollView
-					horizontal
-					showsHorizontalScrollIndicator={false}
-					contentContainerStyle={styles.slotTabsContent}
-				>
-					{SLOTS_METADATA.map((slot) => {
-						const isActive = activeSlot === slot.id;
-						return (
-							<Pressable
-								key={slot.id}
-								onPress={() => setActiveSlot(slot.id)}
-								style={[
-									styles.slotChip,
-									isActive
-										? styles.slotChipActive
-										: styles.slotChipInactive,
-								]}
-							>
+						{/* Pestañas de Partes */}
+						<ScrollView
+							horizontal
+							showsHorizontalScrollIndicator={false}
+							nestedScrollEnabled
+							contentContainerStyle={styles.slotTabsContent}
+						>
+							{SLOTS_METADATA.map((slot) => {
+								const isActive = activeSlot === slot.id;
+								return (
+									<Pressable
+										key={slot.id}
+										onPress={() =>
+											startTransition(() =>
+												setActiveSlot(slot.id),
+											)
+										}
+										style={[
+											styles.slotChip,
+											isActive
+												? styles.slotChipActive
+												: styles.slotChipInactive,
+										]}
+									>
 								<Ionicons
 									name={slot.icon}
 									size={16}
@@ -268,30 +319,33 @@ export default function AvatarEditor({
 				</ScrollView>
 
 				{/* Grid unificado de Opciones de Partes */}
-				<View style={styles.optionsGrid}>
-					<View style={styles.optionsGridRow}>
-						{currentSlotOptions.map((optId) => {
-							const isSelected =
-								localConfig[activeSlot] === optId;
-							const previewConfig = {
-								...localConfig,
-								[activeSlot]: optId,
-								background: 'transparent',
-							};
-							return (
-								<OptionCard
-									key={`${activeSlot}-${optId}`}
-									optId={optId}
-									slot={activeSlot}
-									isSelected={isSelected}
-									label={getOptionLabel(activeSlot, optId)}
-									previewConfig={previewConfig}
-									onSelect={handleSelectOption}
-								/>
-							);
-						})}
+				{isGridReady && (
+					<View style={styles.optionsGrid}>
+						<View style={styles.optionsGridRow}>
+							{currentSlotOptions.map((optId) => {
+								const isSelected =
+									localConfig[activeSlot] === optId;
+								return (
+									<OptionCard
+										key={`${activeSlot}-${optId}`}
+										optId={optId}
+										slot={activeSlot}
+										isSelected={isSelected}
+										label={getOptionLabel(
+											activeSlot,
+											optId,
+										)}
+										skin={localConfig.skin}
+										hair={localConfig.hair}
+										clothes={localConfig.clothes}
+										styles={styles}
+										onSelect={handleSelectOption}
+									/>
+								);
+							})}
+						</View>
 					</View>
-				</View>
+				)}
 
 				{/* Selectores de Color */}
 				{activeColors.length > 0 && (
@@ -355,33 +409,38 @@ export default function AvatarEditor({
 								</View>
 							</View>
 						))}
-					</View>
-				)}
+							</View>
+					)}
+					</ScrollView>
 
-				{/* Botones de Acción */}
-				<View style={styles.actionRow}>
-					<View style={styles.actionButtonLeft}>
-						<Button variant="nothing" onPress={onClose}>
-							<Button.Text className="uppercase">
-								Cancelar
-							</Button.Text>
-						</Button>
+					{/* Botones de Acción */}
+					<View style={styles.actionRow}>
+						<View style={styles.actionButtonLeft}>
+							<Button variant="nothing" onPress={onClose}>
+								<Button.Text className="uppercase">
+									Cancelar
+								</Button.Text>
+							</Button>
+						</View>
+						<View style={styles.actionButton}>
+							<Button variant="primary" onPress={handleSave}>
+								<Button.Text className="uppercase">
+									Guardar
+								</Button.Text>
+							</Button>
+						</View>
 					</View>
-					<View style={styles.actionButton}>
-						<Button variant="primary" onPress={handleSave}>
-							<Button.Text className="uppercase">
-								Guardar
-							</Button.Text>
-						</Button>
-					</View>
-				</View>
-			</ScrollView>
+				</>
+			)}
 		</BottomSheet>
 	);
 }
 
 const createStyles = (c: ThemeColors) =>
 	StyleSheet.create({
+		scroll: {
+			flex: 1,
+		},
 		scrollContent: {
 			gap: spacing.sp5,
 			paddingBottom: spacing.sp6,
