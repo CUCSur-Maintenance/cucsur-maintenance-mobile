@@ -10,20 +10,13 @@ import { formatReportDate } from '@/lib/utils';
 import { resolveMediaUrl } from '@/services/api';
 import { useAuthStore } from '@/stores/use-auth-store';
 import { commonStyles, createSharedStyles } from '@/styles/common';
-import {
-	FaultType,
-	ReportStatus,
-	ReportType,
-	Role,
-	ServiceType,
-} from '@/types/domain.types';
+import { ReportStatus, ReportType, Role } from '@/types/domain.types';
 import { ApiReport } from '@/types/reports.types';
 import {
 	CAMPUS_LABELS,
-	FAULT_TYPE_CONFIG,
+	getCategoryConfig,
 	IMPACT_CONFIG,
 	PRIORITY_LABELS,
-	SERVICE_TYPE_CONFIG,
 	STATUS_CONFIG,
 } from '@/utils/labels';
 import { Ionicons } from '@expo/vector-icons';
@@ -303,7 +296,7 @@ export default function ReportDetails({ report }: ReportDetailsProps) {
 				</View>
 
 				<StyledText variant="h1" style={{ textAlign: 'center' }}>
-					{report.subcategory}
+					{report.subject}
 				</StyledText>
 
 				<Tag
@@ -451,50 +444,20 @@ export default function ReportDetails({ report }: ReportDetailsProps) {
 
 				<View style={commonStyles.rowBetween}>
 					<StyledText variant="bodyBold">Categoría</StyledText>
-					{report.type === ReportType.FAULT && (
-						<Tag
-							label={
-								FAULT_TYPE_CONFIG[report.faultType as FaultType]
-									.label
-							}
-							backgroundColor={
-								FAULT_TYPE_CONFIG[report.faultType as FaultType]
-									.color
-							}
-							textColor={
-								FAULT_TYPE_CONFIG[report.faultType as FaultType]
-									.textColor
-							}
-							icon={
-								FAULT_TYPE_CONFIG[report.faultType as FaultType]
-									.icon
-							}
-						/>
-					)}
-					{report.type === ReportType.SERVICE_REQUEST && (
-						<Tag
-							label={
-								SERVICE_TYPE_CONFIG[
-									report.serviceType as ServiceType
-								].label
-							}
-							backgroundColor={
-								SERVICE_TYPE_CONFIG[
-									report.serviceType as ServiceType
-								].color
-							}
-							textColor={
-								SERVICE_TYPE_CONFIG[
-									report.serviceType as ServiceType
-								].textColor
-							}
-							icon={
-								SERVICE_TYPE_CONFIG[
-									report.serviceType as ServiceType
-								].icon
-							}
-						/>
-					)}
+					{(() => {
+						const categoryConfig = getCategoryConfig(
+							report.category,
+						);
+						if (!categoryConfig) return null;
+						return (
+							<Tag
+								label={categoryConfig.label}
+								backgroundColor={categoryConfig.color}
+								textColor={categoryConfig.textColor}
+								icon={categoryConfig.icon}
+							/>
+						);
+					})()}
 				</View>
 
 				<View style={sharedStyles.divider} />

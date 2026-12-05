@@ -1,12 +1,12 @@
 import { api } from '@/services/api';
 import {
 	Campus,
-	FaultType,
 	ImpactLevel,
 	Priority,
+	ReportCategory,
 	ReportStatus,
 	ReportType,
-	ServiceType,
+	ServiceCategory,
 } from '@/types/domain.types';
 import type {
 	ApiCreateReportRequest,
@@ -97,8 +97,7 @@ interface ReportsListParams {
 	search?: string;
 	type?: ReportType;
 	status?: ReportStatus | string;
-	faultType?: FaultType;
-	serviceType?: ServiceType;
+	category?: ReportCategory;
 	sede?: Campus;
 	priority?: Priority;
 	impact?: ImpactLevel;
@@ -111,9 +110,15 @@ export function useListReports(
 		type: ReportType.FAULT,
 	},
 ) {
-	const queryParams = params.serviceType
-		? { ...params, type: ReportType.SERVICE_REQUEST }
-		: params;
+	const isServiceCategory =
+		!!params.category &&
+		Object.values(ServiceCategory).includes(
+			params.category as ServiceCategory,
+		);
+	const queryParams =
+		!params.type && isServiceCategory
+			? { ...params, type: ReportType.SERVICE_REQUEST }
+			: params;
 
 	return useQuery({
 		queryKey: reportKeys.list(queryParams),

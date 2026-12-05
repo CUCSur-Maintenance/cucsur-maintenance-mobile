@@ -146,11 +146,10 @@ export default function TechnicianHistory() {
 								key={report.id}
 								id={report.id}
 								status={report.status}
-								faultType={report.faultType || undefined}
-								serviceType={report.serviceType || undefined}
+								category={report.category}
 								impact={report.impact}
 								location={report.location}
-								subcategory={report.subcategory}
+								subject={report.subject}
 								createdAt={report.createdAt}
 								sede={report.sede}
 								type={report.type}

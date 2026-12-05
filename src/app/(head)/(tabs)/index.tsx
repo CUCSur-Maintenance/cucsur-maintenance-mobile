@@ -22,17 +22,19 @@ import { spacing, useStyles } from '@/hooks/use-theme';
 import { useAuthStore } from '@/stores/use-auth-store';
 import { createScreenStyles, createSharedStyles } from '@/styles/common';
 import {
-	FaultType,
+	FaultCategory,
 	ImpactLevel,
+	ReportCategory,
 	ReportStatus,
 	ReportType,
-	ServiceType,
+	ServiceCategory,
 } from '@/types/domain.types';
 import { ApiHeadReportsStats } from '@/types/stats.types';
 import {
-	FAULT_TYPE_CONFIG,
+	FAULT_CATEGORY_CONFIG,
+	getCategoryConfig,
 	IMPACT_CONFIG,
-	SERVICE_TYPE_CONFIG,
+	SERVICE_CATEGORY_CONFIG,
 	STATUS_CONFIG,
 } from '@/utils/labels';
 import { useState } from 'react';
@@ -61,11 +63,8 @@ export default function HeadHome() {
 	const [selectedStatus, setSelectedStatus] = useState<
 		ReportStatus | undefined
 	>(undefined);
-	const [selectedFaultType, setSelectedFaultType] = useState<
-		FaultType | undefined
-	>(undefined);
-	const [selectedServiceType, setSelectedServiceType] = useState<
-		ServiceType | undefined
+	const [selectedCategory, setSelectedCategory] = useState<
+		ReportCategory | undefined
 	>(undefined);
 	const [selectedImpact, setSelectedImpact] = useState<
 		ImpactLevel | undefined
@@ -82,8 +81,7 @@ export default function HeadHome() {
 	function handleReportTypeFilter(type: ReportType) {
 		if (type === selectedReportType) return;
 		setSelectedReportType(type);
-		setSelectedFaultType(undefined);
-		setSelectedServiceType(undefined);
+		setSelectedCategory(undefined);
 		setSelectedImpact(undefined);
 		setPage(1);
 	}
@@ -93,16 +91,9 @@ export default function HeadHome() {
 		setPage(1);
 	}
 
-	function handleFaultTypeFilter(faultType: FaultType) {
-		setSelectedFaultType(
-			selectedFaultType === faultType ? undefined : faultType,
-		);
-		setPage(1);
-	}
-
-	function handleServiceTypeFilter(serviceType: ServiceType) {
-		setSelectedServiceType(
-			selectedServiceType === serviceType ? undefined : serviceType,
+	function handleCategoryFilter(category: ReportCategory) {
+		setSelectedCategory(
+			selectedCategory === category ? undefined : category,
 		);
 		setPage(1);
 	}
@@ -115,11 +106,12 @@ export default function HeadHome() {
 	function handleClearFilters() {
 		setSearch('');
 		setSelectedStatus(undefined);
-		setSelectedFaultType(undefined);
-		setSelectedServiceType(undefined);
+		setSelectedCategory(undefined);
 		setSelectedImpact(undefined);
 		setPage(1);
 	}
+
+	const selectedCategoryConfig = getCategoryConfig(selectedCategory);
 
 	const activeFilters: ActiveFilterItem[] = (
 		[
@@ -130,20 +122,14 @@ export default function HeadHome() {
 				textColor: STATUS_CONFIG[selectedStatus].textColor,
 				onRemove: () => handleStatusFilter(selectedStatus),
 			},
-			selectedFaultType !== undefined && {
-				key: 'faultType',
-				label: FAULT_TYPE_CONFIG[selectedFaultType].label,
-				color: FAULT_TYPE_CONFIG[selectedFaultType].color,
-				textColor: FAULT_TYPE_CONFIG[selectedFaultType].textColor,
-				onRemove: () => handleFaultTypeFilter(selectedFaultType),
-			},
-			selectedServiceType !== undefined && {
-				key: 'serviceType',
-				label: SERVICE_TYPE_CONFIG[selectedServiceType].label,
-				color: SERVICE_TYPE_CONFIG[selectedServiceType].color,
-				textColor: SERVICE_TYPE_CONFIG[selectedServiceType].textColor,
-				onRemove: () => handleServiceTypeFilter(selectedServiceType),
-			},
+			selectedCategory !== undefined &&
+				selectedCategoryConfig && {
+					key: 'category',
+					label: selectedCategoryConfig.label,
+					color: selectedCategoryConfig.color,
+					textColor: selectedCategoryConfig.textColor,
+					onRemove: () => handleCategoryFilter(selectedCategory),
+				},
 			selectedImpact !== undefined && {
 				key: 'impact',
 				label: IMPACT_CONFIG[selectedImpact].label,
@@ -169,8 +155,7 @@ export default function HeadHome() {
 		search: search || undefined,
 		type: selectedReportType,
 		status: selectedStatus,
-		faultType: selectedFaultType,
-		serviceType: selectedServiceType,
+		category: selectedCategory,
 		impact: selectedImpact,
 	});
 
@@ -320,20 +305,25 @@ export default function HeadHome() {
 								<FilterChipGroup label="Categoría:">
 									{(
 										Object.keys(
-											FAULT_TYPE_CONFIG,
-										) as FaultType[]
+											FAULT_CATEGORY_CONFIG,
+										) as FaultCategory[]
 									).map((f) => (
 										<FilterChip
 											key={f}
-											label={FAULT_TYPE_CONFIG[f].label}
-											icon={FAULT_TYPE_CONFIG[f].icon}
-											color={FAULT_TYPE_CONFIG[f].color}
-											textColor={
-												FAULT_TYPE_CONFIG[f].textColor
+											label={
+												FAULT_CATEGORY_CONFIG[f].label
 											}
-											isSelected={selectedFaultType === f}
+											icon={FAULT_CATEGORY_CONFIG[f].icon}
+											color={
+												FAULT_CATEGORY_CONFIG[f].color
+											}
+											textColor={
+												FAULT_CATEGORY_CONFIG[f]
+													.textColor
+											}
+											isSelected={selectedCategory === f}
 											onPress={() =>
-												handleFaultTypeFilter(f)
+												handleCategoryFilter(f)
 											}
 										/>
 									))}
@@ -364,21 +354,19 @@ export default function HeadHome() {
 							<FilterChipGroup label="Servicio:">
 								{(
 									Object.keys(
-										SERVICE_TYPE_CONFIG,
-									) as ServiceType[]
+										SERVICE_CATEGORY_CONFIG,
+									) as ServiceCategory[]
 								).map((s) => (
 									<FilterChip
 										key={s}
-										label={SERVICE_TYPE_CONFIG[s].label}
-										icon={SERVICE_TYPE_CONFIG[s].icon}
-										color={SERVICE_TYPE_CONFIG[s].color}
+										label={SERVICE_CATEGORY_CONFIG[s].label}
+										icon={SERVICE_CATEGORY_CONFIG[s].icon}
+										color={SERVICE_CATEGORY_CONFIG[s].color}
 										textColor={
-											SERVICE_TYPE_CONFIG[s].textColor
+											SERVICE_CATEGORY_CONFIG[s].textColor
 										}
-										isSelected={selectedServiceType === s}
-										onPress={() =>
-											handleServiceTypeFilter(s)
-										}
+										isSelected={selectedCategory === s}
+										onPress={() => handleCategoryFilter(s)}
 									/>
 								))}
 							</FilterChipGroup>
@@ -409,13 +397,10 @@ export default function HeadHome() {
 									key={report.id}
 									id={report.id}
 									status={report.status}
-									faultType={report.faultType || undefined}
-									serviceType={
-										report.serviceType || undefined
-									}
+									category={report.category}
 									impact={report.impact}
 									location={report.location}
-									subcategory={report.subcategory}
+									subject={report.subject}
 									createdAt={report.createdAt}
 									sede={report.sede}
 									type={report.type}
