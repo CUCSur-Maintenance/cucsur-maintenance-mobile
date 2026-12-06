@@ -1,22 +1,19 @@
 import {
 	Campus,
-	FaultType,
+	FaultCategory,
 	ImpactLevel,
 	ReportType,
-	ServiceType,
+	ServiceCategory,
 } from '@/types/domain.types';
 import { z } from 'zod';
 
 export const CreateReportSchema = z
 	.object({
 		type: z.enum(ReportType, { message: 'Tipo de reporte inválido' }),
-		faultType: z
-			.enum(FaultType, { message: 'Selecciona un tipo de falla' })
+		category: z
+			.union([z.enum(FaultCategory), z.enum(ServiceCategory)])
 			.optional(),
-		serviceType: z
-			.enum(ServiceType, { message: 'Selecciona un tipo de servicio' })
-			.optional(),
-		subcategory: z.string().min(1, 'Especifica una subcategoría'),
+		subject: z.string().min(1, 'Especifica un asunto'),
 		sede: z.enum(Campus, { message: 'Selecciona una sede' }),
 		location: z.string().min(1, 'Especifica el edificio o aula'),
 		description: z.string().optional(),
@@ -27,11 +24,16 @@ export const CreateReportSchema = z
 	})
 	.superRefine((data, ctx) => {
 		if (data.type === ReportType.FAULT) {
-			if (!data.faultType) {
+			if (
+				!data.category ||
+				!Object.values(FaultCategory).includes(
+					data.category as FaultCategory,
+				)
+			) {
 				ctx.addIssue({
 					code: 'custom',
-					message: 'Selecciona un tipo de falla',
-					path: ['faultType'],
+					message: 'Selecciona una categoría de falla',
+					path: ['category'],
 				});
 			}
 			if (!data.impact) {
@@ -48,14 +50,17 @@ export const CreateReportSchema = z
 					path: ['description'],
 				});
 			}
-		} else {
-			if (!data.serviceType) {
-				ctx.addIssue({
-					code: 'custom',
-					message: 'Selecciona un tipo de servicio',
-					path: ['serviceType'],
-				});
-			}
+		} else if (
+			!data.category ||
+			!Object.values(ServiceCategory).includes(
+				data.category as ServiceCategory,
+			)
+		) {
+			ctx.addIssue({
+				code: 'custom',
+				message: 'Selecciona una categoría de servicio',
+				path: ['category'],
+			});
 		}
 	});
 

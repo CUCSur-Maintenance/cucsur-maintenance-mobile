@@ -21,16 +21,19 @@ import { spacing, ThemeColors, useStyles } from '@/hooks/use-theme';
 import { useAuthStore } from '@/stores/use-auth-store';
 import { createScreenStyles, createSharedStyles } from '@/styles/common';
 import {
-	FaultType,
+	FaultCategory,
 	ImpactLevel,
+	ReportCategory,
 	ReportStatus,
 	ReportType,
-	ServiceType,
+	ServiceCategory,
 } from '@/types/domain.types';
 import { ApiTechnicianReportsStats } from '@/types/stats.types';
 import {
-	FAULT_TYPE_CONFIG,
+	FAULT_CATEGORY_CONFIG,
+	getCategoryConfig,
 	IMPACT_CONFIG,
+	SERVICE_CATEGORY_CONFIG,
 	STATUS_CONFIG,
 } from '@/utils/labels';
 import { useState } from 'react';
@@ -59,11 +62,8 @@ export default function TechnicianHome() {
 	const [selectedStatus, setSelectedStatus] = useState<
 		ReportStatus | undefined
 	>(undefined);
-	const [selectedFaultType, setSelectedFaultType] = useState<
-		FaultType | undefined
-	>(undefined);
-	const [selectedServiceType, setSelectedServiceType] = useState<
-		ServiceType | undefined
+	const [selectedCategory, setSelectedCategory] = useState<
+		ReportCategory | undefined
 	>(undefined);
 	const [selectedImpact, setSelectedImpact] = useState<
 		ImpactLevel | undefined
@@ -79,8 +79,7 @@ export default function TechnicianHome() {
 	function handleReportTypeFilter(type: ReportType) {
 		if (type === selectedReportType) return;
 		setSelectedReportType(type);
-		setSelectedFaultType(undefined);
-		setSelectedServiceType(undefined);
+		setSelectedCategory(undefined);
 		setSelectedImpact(undefined);
 		setPage(1);
 	}
@@ -90,9 +89,9 @@ export default function TechnicianHome() {
 		setPage(1);
 	}
 
-	function handleFaultTypeFilter(faultType: FaultType) {
-		setSelectedFaultType(
-			selectedFaultType === faultType ? undefined : faultType,
+	function handleCategoryFilter(category: ReportCategory) {
+		setSelectedCategory(
+			selectedCategory === category ? undefined : category,
 		);
 		setPage(1);
 	}
@@ -105,11 +104,12 @@ export default function TechnicianHome() {
 	function handleClearFilters() {
 		setSearch('');
 		setSelectedStatus(undefined);
-		setSelectedFaultType(undefined);
-		setSelectedServiceType(undefined);
+		setSelectedCategory(undefined);
 		setSelectedImpact(undefined);
 		setPage(1);
 	}
+
+	const selectedCategoryConfig = getCategoryConfig(selectedCategory);
 
 	const activeFilters: ActiveFilterItem[] = (
 		[
@@ -120,13 +120,14 @@ export default function TechnicianHome() {
 				textColor: STATUS_CONFIG[selectedStatus].textColor,
 				onRemove: () => handleStatusFilter(selectedStatus),
 			},
-			selectedFaultType !== undefined && {
-				key: 'faultType',
-				label: FAULT_TYPE_CONFIG[selectedFaultType].label,
-				color: FAULT_TYPE_CONFIG[selectedFaultType].color,
-				textColor: FAULT_TYPE_CONFIG[selectedFaultType].textColor,
-				onRemove: () => handleFaultTypeFilter(selectedFaultType),
-			},
+			selectedCategory !== undefined &&
+				selectedCategoryConfig && {
+					key: 'category',
+					label: selectedCategoryConfig.label,
+					color: selectedCategoryConfig.color,
+					textColor: selectedCategoryConfig.textColor,
+					onRemove: () => handleCategoryFilter(selectedCategory),
+				},
 			selectedImpact !== undefined && {
 				key: 'impact',
 				label: IMPACT_CONFIG[selectedImpact].label,
@@ -152,8 +153,7 @@ export default function TechnicianHome() {
 		search,
 		type: selectedReportType,
 		status: selectedStatus ?? 'ASSIGNED,IN_PROGRESS,RESOLVED,APPROVED',
-		faultType: selectedFaultType,
-		serviceType: selectedServiceType,
+		category: selectedCategory,
 		impact: selectedImpact,
 	});
 
@@ -296,20 +296,58 @@ export default function TechnicianHome() {
 							)}
 						</FilterChipGroup>
 
-						<FilterChipGroup label="Tipo de Falla:">
-							{(
-								Object.keys(FAULT_TYPE_CONFIG) as FaultType[]
-							).map((f) => (
-								<FilterChip
-									key={f}
-									label={FAULT_TYPE_CONFIG[f].label}
-									icon={FAULT_TYPE_CONFIG[f].icon}
-									color={FAULT_TYPE_CONFIG[f].color}
-									textColor={FAULT_TYPE_CONFIG[f].textColor}
-									isSelected={selectedFaultType === f}
-									onPress={() => handleFaultTypeFilter(f)}
-								/>
-							))}
+						<FilterChipGroup label="Categoría:">
+							{selectedReportType === ReportType.FAULT
+								? (
+										Object.keys(
+											FAULT_CATEGORY_CONFIG,
+										) as FaultCategory[]
+									).map((f) => (
+										<FilterChip
+											key={f}
+											label={
+												FAULT_CATEGORY_CONFIG[f].label
+											}
+											icon={FAULT_CATEGORY_CONFIG[f].icon}
+											color={
+												FAULT_CATEGORY_CONFIG[f].color
+											}
+											textColor={
+												FAULT_CATEGORY_CONFIG[f]
+													.textColor
+											}
+											isSelected={selectedCategory === f}
+											onPress={() =>
+												handleCategoryFilter(f)
+											}
+										/>
+									))
+								: (
+										Object.keys(
+											SERVICE_CATEGORY_CONFIG,
+										) as ServiceCategory[]
+									).map((s) => (
+										<FilterChip
+											key={s}
+											label={
+												SERVICE_CATEGORY_CONFIG[s].label
+											}
+											icon={
+												SERVICE_CATEGORY_CONFIG[s].icon
+											}
+											color={
+												SERVICE_CATEGORY_CONFIG[s].color
+											}
+											textColor={
+												SERVICE_CATEGORY_CONFIG[s]
+													.textColor
+											}
+											isSelected={selectedCategory === s}
+											onPress={() =>
+												handleCategoryFilter(s)
+											}
+										/>
+									))}
 						</FilterChipGroup>
 
 						<FilterChipGroup label="Impacto:">
@@ -353,13 +391,10 @@ export default function TechnicianHome() {
 									key={report.id}
 									id={report.id}
 									status={report.status}
-									faultType={report.faultType || undefined}
-									serviceType={
-										report.serviceType || undefined
-									}
+									category={report.category}
 									impact={report.impact}
 									location={report.location}
-									subcategory={report.subcategory}
+									subject={report.subject}
 									createdAt={report.createdAt}
 									sede={report.sede}
 									type={report.type}

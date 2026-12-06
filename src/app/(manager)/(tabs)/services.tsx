@@ -24,13 +24,13 @@ import {
 	Priority,
 	ReportStatus,
 	ReportType,
-	ServiceType,
+	ServiceCategory,
 } from '@/types/domain.types';
 import { ApiManagerReportsStats } from '@/types/stats.types';
 import {
 	CAMPUS_LABELS,
 	PRIORITY_LABELS,
-	SERVICE_TYPE_CONFIG,
+	SERVICE_CATEGORY_CONFIG,
 	STATUS_CONFIG,
 } from '@/utils/labels';
 import { useState } from 'react';
@@ -55,8 +55,8 @@ export default function ManagerServices() {
 	const [selectedStatus, setSelectedStatus] = useState<
 		ReportStatus | undefined
 	>(undefined);
-	const [selectedServiceType, setSelectedServiceType] = useState<
-		ServiceType | undefined
+	const [selectedCategory, setSelectedCategory] = useState<
+		ServiceCategory | undefined
 	>(undefined);
 	const [selectedSede, setSelectedSede] = useState<Campus | undefined>(
 		undefined,
@@ -78,9 +78,9 @@ export default function ManagerServices() {
 		setPage(1);
 	}
 
-	function handleServiceTypeFilter(serviceType: ServiceType) {
-		setSelectedServiceType(
-			selectedServiceType === serviceType ? undefined : serviceType,
+	function handleCategoryFilter(category: ServiceCategory) {
+		setSelectedCategory(
+			selectedCategory === category ? undefined : category,
 		);
 		setPage(1);
 	}
@@ -100,7 +100,7 @@ export default function ManagerServices() {
 	function handleClearFilters() {
 		setSearch('');
 		setSelectedStatus(undefined);
-		setSelectedServiceType(undefined);
+		setSelectedCategory(undefined);
 		setSelectedSede(undefined);
 		setSelectedPriority(undefined);
 		setPage(1);
@@ -115,12 +115,12 @@ export default function ManagerServices() {
 				textColor: STATUS_CONFIG[selectedStatus].textColor,
 				onRemove: () => handleStatusFilter(selectedStatus),
 			},
-			selectedServiceType !== undefined && {
-				key: 'serviceType',
-				label: SERVICE_TYPE_CONFIG[selectedServiceType].label,
-				color: SERVICE_TYPE_CONFIG[selectedServiceType].color,
-				textColor: SERVICE_TYPE_CONFIG[selectedServiceType].textColor,
-				onRemove: () => handleServiceTypeFilter(selectedServiceType),
+			selectedCategory !== undefined && {
+				key: 'category',
+				label: SERVICE_CATEGORY_CONFIG[selectedCategory].label,
+				color: SERVICE_CATEGORY_CONFIG[selectedCategory].color,
+				textColor: SERVICE_CATEGORY_CONFIG[selectedCategory].textColor,
+				onRemove: () => handleCategoryFilter(selectedCategory),
 			},
 			selectedSede !== undefined && {
 				key: 'sede',
@@ -150,7 +150,7 @@ export default function ManagerServices() {
 		search: debouncedSearch || undefined,
 		type: ReportType.SERVICE_REQUEST,
 		status: selectedStatus,
-		serviceType: selectedServiceType,
+		category: selectedCategory,
 		sede: selectedSede,
 		priority: selectedPriority,
 	});
@@ -268,20 +268,22 @@ export default function ManagerServices() {
 							)}
 						</FilterChipGroup>
 
-						<FilterChipGroup label="Tipo:">
+						<FilterChipGroup label="Categoría:">
 							{(
 								Object.keys(
-									SERVICE_TYPE_CONFIG,
-								) as ServiceType[]
+									SERVICE_CATEGORY_CONFIG,
+								) as ServiceCategory[]
 							).map((s) => (
 								<FilterChip
 									key={s}
-									label={SERVICE_TYPE_CONFIG[s].label}
-									icon={SERVICE_TYPE_CONFIG[s].icon}
-									color={SERVICE_TYPE_CONFIG[s].color}
-									textColor={SERVICE_TYPE_CONFIG[s].textColor}
-									isSelected={selectedServiceType === s}
-									onPress={() => handleServiceTypeFilter(s)}
+									label={SERVICE_CATEGORY_CONFIG[s].label}
+									icon={SERVICE_CATEGORY_CONFIG[s].icon}
+									color={SERVICE_CATEGORY_CONFIG[s].color}
+									textColor={
+										SERVICE_CATEGORY_CONFIG[s].textColor
+									}
+									isSelected={selectedCategory === s}
+									onPress={() => handleCategoryFilter(s)}
 								/>
 							))}
 						</FilterChipGroup>
@@ -337,13 +339,10 @@ export default function ManagerServices() {
 									key={report.id}
 									id={report.id}
 									status={report.status}
-									faultType={report.faultType || undefined}
-									serviceType={
-										report.serviceType || undefined
-									}
+									category={report.category}
 									impact={report.impact}
 									location={report.location}
-									subcategory={report.subcategory}
+									subject={report.subject}
 									createdAt={report.createdAt}
 									sede={report.sede}
 									type={report.type}

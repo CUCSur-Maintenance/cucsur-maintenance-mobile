@@ -21,7 +21,7 @@ import { spacing, useStyles } from '@/hooks/use-theme';
 import { createScreenStyles, createSharedStyles } from '@/styles/common';
 import {
 	Campus,
-	FaultType,
+	FaultCategory,
 	ImpactLevel,
 	Priority,
 	ReportStatus,
@@ -30,7 +30,7 @@ import {
 import { ApiManagerReportsStats } from '@/types/stats.types';
 import {
 	CAMPUS_LABELS,
-	FAULT_TYPE_CONFIG,
+	FAULT_CATEGORY_CONFIG,
 	IMPACT_CONFIG,
 	PRIORITY_LABELS,
 	STATUS_CONFIG,
@@ -57,8 +57,8 @@ export default function ManagerFaults() {
 	const [selectedStatus, setSelectedStatus] = useState<
 		ReportStatus | undefined
 	>(undefined);
-	const [selectedFaultType, setSelectedFaultType] = useState<
-		FaultType | undefined
+	const [selectedCategory, setSelectedCategory] = useState<
+		FaultCategory | undefined
 	>(undefined);
 	const [selectedSede, setSelectedSede] = useState<Campus | undefined>(
 		undefined,
@@ -83,9 +83,9 @@ export default function ManagerFaults() {
 		setPage(1);
 	}
 
-	function handleFaultTypeFilter(faultType: FaultType) {
-		setSelectedFaultType(
-			selectedFaultType === faultType ? undefined : faultType,
+	function handleCategoryFilter(category: FaultCategory) {
+		setSelectedCategory(
+			selectedCategory === category ? undefined : category,
 		);
 		setPage(1);
 	}
@@ -110,7 +110,7 @@ export default function ManagerFaults() {
 	function handleClearFilters() {
 		setSearch('');
 		setSelectedStatus(undefined);
-		setSelectedFaultType(undefined);
+		setSelectedCategory(undefined);
 		setSelectedSede(undefined);
 		setSelectedPriority(undefined);
 		setSelectedImpact(undefined);
@@ -126,12 +126,12 @@ export default function ManagerFaults() {
 				textColor: STATUS_CONFIG[selectedStatus].textColor,
 				onRemove: () => handleStatusFilter(selectedStatus),
 			},
-			selectedFaultType !== undefined && {
-				key: 'faultType',
-				label: FAULT_TYPE_CONFIG[selectedFaultType].label,
-				color: FAULT_TYPE_CONFIG[selectedFaultType].color,
-				textColor: FAULT_TYPE_CONFIG[selectedFaultType].textColor,
-				onRemove: () => handleFaultTypeFilter(selectedFaultType),
+			selectedCategory !== undefined && {
+				key: 'category',
+				label: FAULT_CATEGORY_CONFIG[selectedCategory].label,
+				color: FAULT_CATEGORY_CONFIG[selectedCategory].color,
+				textColor: FAULT_CATEGORY_CONFIG[selectedCategory].textColor,
+				onRemove: () => handleCategoryFilter(selectedCategory),
 			},
 			selectedSede !== undefined && {
 				key: 'sede',
@@ -168,7 +168,7 @@ export default function ManagerFaults() {
 		search: debouncedSearch || undefined,
 		type: ReportType.FAULT,
 		status: selectedStatus,
-		faultType: selectedFaultType,
+		category: selectedCategory,
 		sede: selectedSede,
 		priority: selectedPriority,
 		impact: selectedImpact,
@@ -303,18 +303,22 @@ export default function ManagerFaults() {
 							)}
 						</FilterChipGroup>
 
-						<FilterChipGroup label="Tipo:">
+						<FilterChipGroup label="Categoría:">
 							{(
-								Object.keys(FAULT_TYPE_CONFIG) as FaultType[]
+								Object.keys(
+									FAULT_CATEGORY_CONFIG,
+								) as FaultCategory[]
 							).map((f) => (
 								<FilterChip
 									key={f}
-									label={FAULT_TYPE_CONFIG[f].label}
-									icon={FAULT_TYPE_CONFIG[f].icon}
-									color={FAULT_TYPE_CONFIG[f].color}
-									textColor={FAULT_TYPE_CONFIG[f].textColor}
-									isSelected={selectedFaultType === f}
-									onPress={() => handleFaultTypeFilter(f)}
+									label={FAULT_CATEGORY_CONFIG[f].label}
+									icon={FAULT_CATEGORY_CONFIG[f].icon}
+									color={FAULT_CATEGORY_CONFIG[f].color}
+									textColor={
+										FAULT_CATEGORY_CONFIG[f].textColor
+									}
+									isSelected={selectedCategory === f}
+									onPress={() => handleCategoryFilter(f)}
 								/>
 							))}
 						</FilterChipGroup>
@@ -385,13 +389,10 @@ export default function ManagerFaults() {
 									key={report.id}
 									id={report.id}
 									status={report.status}
-									faultType={report.faultType || undefined}
-									serviceType={
-										report.serviceType || undefined
-									}
+									category={report.category}
 									impact={report.impact}
 									location={report.location}
-									subcategory={report.subcategory}
+									subject={report.subject}
 									createdAt={report.createdAt}
 									sede={report.sede}
 									type={report.type}

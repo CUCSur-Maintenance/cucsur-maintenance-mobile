@@ -6,17 +6,15 @@ import { formatReportDate } from '@/lib/utils';
 import { commonStyles, createSharedStyles } from '@/styles/common';
 import {
 	Campus,
-	FaultType,
 	ImpactLevel,
+	ReportCategory,
 	ReportStatus,
 	ReportType,
-	ServiceType,
 } from '@/types/domain.types';
 import {
 	CAMPUS_LABELS,
-	FAULT_TYPE_CONFIG,
+	getCategoryConfig,
 	IMPACT_CONFIG,
-	SERVICE_TYPE_CONFIG,
 	STATUS_CONFIG,
 } from '@/utils/labels';
 import { useRouter } from 'expo-router';
@@ -26,11 +24,10 @@ import StyledText from '../common/styled-text';
 
 interface ReportCardProps {
 	id: string;
-	subcategory: string;
+	subject: string;
 	sede: Campus;
 	location: string;
-	faultType?: FaultType;
-	serviceType?: ServiceType;
+	category?: ReportCategory;
 	impact: ImpactLevel;
 	createdAt: string;
 	type: ReportType;
@@ -39,12 +36,11 @@ interface ReportCardProps {
 
 export default function ReportCard({
 	id,
-	subcategory,
+	subject,
 	type,
 	sede,
 	location,
-	faultType,
-	serviceType,
+	category,
 	impact,
 	createdAt,
 	status,
@@ -58,14 +54,7 @@ export default function ReportCard({
 		router.push(`/reports/${id}`);
 	}
 
-	const tagConfig =
-		type === ReportType.FAULT
-			? faultType
-				? FAULT_TYPE_CONFIG[faultType]
-				: undefined
-			: serviceType
-				? SERVICE_TYPE_CONFIG[serviceType]
-				: undefined;
+	const tagConfig = getCategoryConfig(category);
 
 	const statusConfig = STATUS_CONFIG[status];
 	const impactConfig = IMPACT_CONFIG[impact];
@@ -80,7 +69,7 @@ export default function ReportCard({
 			<View style={styles.header}>
 				<View style={styles.headerTextContainer}>
 					<StyledText variant="labelBold" truncate>
-						{subcategory}
+						{subject}
 					</StyledText>
 					<View style={styles.locationContainer}>
 						<StyledText variant="caption" muted truncate>

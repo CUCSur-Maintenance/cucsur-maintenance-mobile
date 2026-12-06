@@ -10,9 +10,9 @@ import { campusOptions } from '@/constants/campus-options';
 import { impactOptions } from '@/constants/reports/impact-options';
 import { EvidencePreviewModal } from '@/components/reports/evidence-preview';
 import {
-	FAULT_SUBCATEGORIES,
-	SERVICE_SUBCATEGORIES,
-} from '@/constants/subcategories';
+	FAULT_SUBJECTS,
+	SERVICE_SUBJECTS,
+} from '@/constants/subjects';
 import {
 	brand,
 	fontSizes,
@@ -31,13 +31,17 @@ import {
 import { createScreenStyles, createSharedStyles } from '@/styles/common';
 import {
 	Campus,
-	FaultType,
+	FaultCategory,
 	ImpactLevel,
+	ReportCategory,
 	ReportType,
-	ServiceType,
+	ServiceCategory,
 } from '@/types/domain.types';
 import type { ApiCreateReportRequest } from '@/types/reports.types';
-import { FAULT_TYPE_CONFIG, SERVICE_TYPE_CONFIG } from '@/utils/labels';
+import {
+	FAULT_CATEGORY_CONFIG,
+	SERVICE_CATEGORY_CONFIG,
+} from '@/utils/labels';
 import { Ionicons } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -60,13 +64,12 @@ interface NewReportFormProps {
 }
 
 const LAST_SEDE_KEY = 'last_selected_sede';
-const OTHER_SUBCATEGORY_OPTION = 'Otro';
-const OTHER_SERVICE_SUBCATEGORY_OPTION = 'Otros materiales';
+const OTHER_SUBJECT_OPTION = 'Otro';
+const OTHER_SERVICE_SUBJECT_OPTION = 'Otros materiales';
 
 const FIELD_LABELS: Record<string, string> = {
-	faultType: 'Tipo de falla',
-	serviceType: 'Tipo de servicio',
-	subcategory: 'Subcategoría',
+	category: 'Categoría',
+	subject: 'Asunto',
 	sede: 'Sede',
 	location: 'Edificio / Aula',
 	description: 'Detalles',
@@ -79,10 +82,10 @@ const IMPACT_COLORS: Record<ImpactLevel, string> = {
 	[ImpactLevel.HIGH]: brand.brutalistRed,
 };
 
-const isOtherSubcategory = (sub: string, isFault: boolean) =>
+const isOtherSubject = (sub: string, isFault: boolean) =>
 	isFault
-		? sub === OTHER_SUBCATEGORY_OPTION
-		: sub === OTHER_SERVICE_SUBCATEGORY_OPTION;
+		? sub === OTHER_SUBJECT_OPTION
+		: sub === OTHER_SERVICE_SUBJECT_OPTION;
 
 export default function NewReportForm({ reportType }: NewReportFormProps) {
 	const router = useRouter();
@@ -99,7 +102,7 @@ export default function NewReportForm({ reportType }: NewReportFormProps) {
 
 	const [isImageSheetOpen, setIsImageSheetOpen] = useState(false);
 	const [previewUri, setPreviewUri] = useState<string | null>(null);
-	const [otherSubcategory, setOtherSubcategory] = useState('');
+	const [otherSubject, setOtherSubject] = useState('');
 
 	const {
 		control,
@@ -112,9 +115,8 @@ export default function NewReportForm({ reportType }: NewReportFormProps) {
 		mode: 'onChange',
 		defaultValues: {
 			type: reportType,
-			faultType: undefined,
-			serviceType: undefined,
-			subcategory: '',
+			category: undefined,
+			subject: '',
 			sede: undefined,
 			location: '',
 			description: '',
@@ -143,20 +145,19 @@ export default function NewReportForm({ reportType }: NewReportFormProps) {
 	}, [setValue]);
 
 	const formValues = useWatch({ control });
-	const watchedFaultType = useWatch({ control, name: 'faultType' });
-	const watchedServiceType = useWatch({ control, name: 'serviceType' });
-	const watchedSubcategory = useWatch({ control, name: 'subcategory' });
+	const watchedCategory = useWatch({ control, name: 'category' });
+	const watchedSubject = useWatch({ control, name: 'subject' });
 	const watchedSede = useWatch({ control, name: 'sede' });
 
-	const selectedSubcategories = isFault
-		? watchedFaultType
+	const selectedSubjects = isFault
+		? watchedCategory
 			? [
-					...FAULT_SUBCATEGORIES[watchedFaultType],
-					OTHER_SUBCATEGORY_OPTION,
+					...(FAULT_SUBJECTS[watchedCategory as FaultCategory] ?? []),
+					OTHER_SUBJECT_OPTION,
 				]
 			: undefined
-		: watchedServiceType
-			? SERVICE_SUBCATEGORIES[watchedServiceType]
+		: watchedCategory
+			? SERVICE_SUBJECTS[watchedCategory as ServiceCategory]
 			: undefined;
 
 	const selectedCampus =
@@ -181,24 +182,25 @@ export default function NewReportForm({ reportType }: NewReportFormProps) {
 			});
 		}
 		if (
-			isOtherSubcategory(watchedSubcategory, isFault) &&
-			!otherSubcategory.trim()
+			isOtherSubject(watchedSubject, isFault) &&
+			!otherSubject.trim()
 		) {
-			missing.add('subcategory');
+			missing.add('subject');
 		}
 		return Array.from(missing);
-	}, [formValues, watchedSubcategory, otherSubcategory, isFault]);
+	}, [formValues, watchedSubject, otherSubject, isFault]);
 
 	const onSubmit = (values: CreateReportFormValues) => {
-		const finalSubcategory = isOtherSubcategory(values.subcategory, isFault)
-			? otherSubcategory.trim()
-			: values.subcategory;
+		if (!values.category) return;
+		const finalSubject = isOtherSubject(values.subject, isFault)
+			? otherSubject.trim()
+			: values.subject;
 
 		const payload: Omit<ApiCreateReportRequest, 'evidenceUrls'> = isFault
 			? {
 					type: ReportType.FAULT,
-					faultType: values.faultType,
-					subcategory: finalSubcategory,
+					category: values.category,
+					subject: finalSubject,
 					sede: values.sede,
 					location: values.location,
 					description: values.description ?? '',
@@ -206,8 +208,8 @@ export default function NewReportForm({ reportType }: NewReportFormProps) {
 				}
 			: {
 					type: ReportType.SERVICE_REQUEST,
-					serviceType: values.serviceType,
-					subcategory: finalSubcategory,
+					category: values.category,
+					subject: finalSubject,
 					sede: values.sede,
 					location: values.location,
 					description: values.description ?? '',
@@ -220,16 +222,15 @@ export default function NewReportForm({ reportType }: NewReportFormProps) {
 					const currentSede = values.sede;
 					reset({
 						type: reportType,
-						faultType: undefined,
-						serviceType: undefined,
-						subcategory: '',
+						category: undefined,
+						subject: '',
 						sede: currentSede,
 						location: '',
 						description: '',
 						evidenceUrls: [],
 						impact: ImpactLevel.LOW,
 					});
-					setOtherSubcategory('');
+					setOtherSubject('');
 					clearEvidenceImages();
 
 					router.push(`/reports/${response.id}`);
@@ -239,14 +240,18 @@ export default function NewReportForm({ reportType }: NewReportFormProps) {
 	};
 
 	const typeConfigEntries = (
-		Object.entries(isFault ? FAULT_TYPE_CONFIG : SERVICE_TYPE_CONFIG) as [
-			FaultType | ServiceType,
+		Object.entries(
+			isFault ? FAULT_CATEGORY_CONFIG : SERVICE_CATEGORY_CONFIG,
+		) as [
+			ReportCategory,
 			(
-				| (typeof FAULT_TYPE_CONFIG)[FaultType]
-				| (typeof SERVICE_TYPE_CONFIG)[ServiceType]
+				| (typeof FAULT_CATEGORY_CONFIG)[FaultCategory]
+				| (typeof SERVICE_CATEGORY_CONFIG)[ServiceCategory]
 			),
 		][]
-	).map(([key, config]) => ({ key, config }));
+	)
+		.filter(([key]) => !isFault || key !== FaultCategory.OTHER)
+		.map(([key, config]) => ({ key, config }));
 
 	const typeOptionsRows: (typeof typeConfigEntries)[] = [];
 	for (let i = 0; i < typeConfigEntries.length; i += 2) {
@@ -310,7 +315,7 @@ export default function NewReportForm({ reportType }: NewReportFormProps) {
 
 					<Controller
 						control={control}
-						name={isFault ? 'faultType' : 'serviceType'}
+						name="category"
 						render={({ field: { value, onChange } }) => (
 							<View style={styles.typeOptionsGrid}>
 								{typeOptionsRows.map((row, rowIndex) => (
@@ -337,14 +342,14 @@ export default function NewReportForm({ reportType }: NewReportFormProps) {
 													onPress={() => {
 														onChange(key);
 														setValue(
-															'subcategory',
+															'subject',
 															'',
 															{
 																shouldValidate: false,
 																shouldTouch: false,
 															},
 														);
-														setOtherSubcategory('');
+														setOtherSubject('');
 													}}
 												>
 													<Ionicons
@@ -379,22 +384,17 @@ export default function NewReportForm({ reportType }: NewReportFormProps) {
 							</View>
 						)}
 					/>
-					{(isFault ? errors.faultType : errors.serviceType) && (
+					{errors.category && (
 						<StyledText style={styles.formError}>
-							{
-								(isFault
-									? errors.faultType
-									: errors.serviceType
-								)?.message
-							}
+							{errors.category.message}
 						</StyledText>
 					)}
 
-					{selectedSubcategories && (
+					{selectedSubjects && (
 						<View>
 							<View style={styles.labelRow}>
 								<StyledText variant="labelBold">
-									Subcategoría
+									Asunto
 								</StyledText>
 								<StyledText
 									variant="labelBold"
@@ -406,10 +406,10 @@ export default function NewReportForm({ reportType }: NewReportFormProps) {
 
 							<Controller
 								control={control}
-								name="subcategory"
+								name="subject"
 								render={({ field: { value, onChange } }) => (
 									<View style={styles.subcategoryList}>
-										{selectedSubcategories.map((sub) => {
+										{selectedSubjects.map((sub) => {
 											const isSelected = value === sub;
 
 											return (
@@ -422,12 +422,12 @@ export default function NewReportForm({ reportType }: NewReportFormProps) {
 														haptics.light();
 														onChange(sub);
 														if (
-															!isOtherSubcategory(
+															!isOtherSubject(
 																sub,
 																isFault,
 															)
 														) {
-															setOtherSubcategory(
+															setOtherSubject(
 																'',
 															);
 														}
@@ -462,14 +462,14 @@ export default function NewReportForm({ reportType }: NewReportFormProps) {
 									</View>
 								)}
 							/>
-							{errors.subcategory && (
+							{errors.subject && (
 								<StyledText style={styles.formError}>
-									{errors.subcategory.message}
+									{errors.subject.message}
 								</StyledText>
 							)}
 
-							{isOtherSubcategory(
-								watchedSubcategory,
+							{isOtherSubject(
+								watchedSubject,
 								isFault,
 							) && (
 								<View style={styles.customInputContainer}>
@@ -484,12 +484,12 @@ export default function NewReportForm({ reportType }: NewReportFormProps) {
 											<Input.Field
 												placeholder={
 													isFault
-														? 'Describe brevemente el tipo de falla...'
+														? 'Describe brevemente el asunto de la falla...'
 														: 'Describe qué material o servicio necesitas...'
 												}
-												value={otherSubcategory}
+												value={otherSubject}
 												onChangeText={
-													setOtherSubcategory
+													setOtherSubject
 												}
 											/>
 										</Input.Container>
