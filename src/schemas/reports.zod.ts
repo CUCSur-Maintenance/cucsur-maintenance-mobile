@@ -21,6 +21,7 @@ export const CreateReportSchema = z
 		impact: z
 			.enum(ImpactLevel, { message: 'Selecciona el nivel de impacto' })
 			.optional(),
+		departmentId: z.string().optional(),
 	})
 	.superRefine((data, ctx) => {
 		if (data.type === ReportType.FAULT) {

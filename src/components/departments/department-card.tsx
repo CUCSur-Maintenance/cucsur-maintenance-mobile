@@ -23,7 +23,9 @@ interface DepartmentCardProps {
 	count: {
 		members: number;
 		reports: number;
+		pendingReports?: number;
 	};
+	onPress?: () => void;
 }
 
 export default function DepartmentCard({
@@ -32,6 +34,7 @@ export default function DepartmentCard({
 	isPublic,
 	head,
 	count,
+	onPress,
 }: DepartmentCardProps) {
 	const styles = useStyles(createStyles);
 	const sharedStyles = useStyles(createSharedStyles);
@@ -40,6 +43,10 @@ export default function DepartmentCard({
 	const router = useRouter();
 
 	function handlePress() {
+		if (onPress) {
+			onPress();
+			return;
+		}
 		router.push(`/departments/${id}`);
 	}
 
@@ -115,6 +122,14 @@ export default function DepartmentCard({
 						{count.reports} Reportes
 					</StyledText>
 				</View>
+				{(count.pendingReports ?? 0) > 0 && (
+					<Tag
+						label={`${count.pendingReports} pendientes`}
+						icon="hourglass-outline"
+						backgroundColor={brand.brutalistYellow}
+						textColor="black"
+					/>
+				)}
 			</View>
 		</Box>
 	);

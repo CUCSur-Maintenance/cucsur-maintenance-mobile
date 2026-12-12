@@ -25,6 +25,10 @@ export type ApiUser = {
 		id: string;
 		name: string;
 	} | null;
+	headedDepartments?: {
+		id: string;
+		name: string;
+	}[];
 	createdAt: string;
 };
 

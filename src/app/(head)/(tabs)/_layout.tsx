@@ -1,10 +1,14 @@
 import { DotBackground } from '@/components/ui/dot-background';
 import { CustomTabBar } from '@/components/ui/tabs/custom-tab-bar';
 import TopAppBar from '@/components/ui/top-app-bar';
+import { useMyDepartments } from '@/hooks/use-departments';
 import { Tabs } from 'expo-router';
 import { View } from 'react-native';
 
 export default function HeadTabsLayout() {
+	const { data: myDepartments = [] } = useMyDepartments();
+	const isMultiDepartment = myDepartments.length > 1;
+
 	return (
 		<View className="bg-surface flex-1">
 			<DotBackground />
@@ -33,7 +37,7 @@ export default function HeadTabsLayout() {
 				<Tabs.Screen
 					name="my-department"
 					options={{
-						title: 'Mi Área',
+						title: isMultiDepartment ? 'Mis Áreas' : 'Mi Área',
 						tabBarIcon: 'business' as any,
 					}}
 				/>

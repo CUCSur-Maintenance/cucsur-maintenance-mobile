@@ -9,6 +9,7 @@ import { Input } from '@/components/forms/input';
 import KeyboardAvoidingView from '@/components/ui/keyboard-avoiding-view';
 import UserCard, { UserCardListSkeleton } from '@/components/users/user-card';
 import { rounded } from '@/constants/theme';
+import { useMyDepartments } from '@/hooks/use-departments';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useUsersStats } from '@/hooks/use-stats';
 import { spacing, useStyles } from '@/hooks/use-theme';
@@ -39,6 +40,12 @@ export default function HeadUsers() {
 	const debouncedSearch = useDebounce(search, 500);
 
 	const [isActive, setIsActive] = useState<IsActiveFilter>(undefined);
+	const [selectedDepartmentId, setSelectedDepartmentId] = useState<
+		string | undefined
+	>(undefined);
+
+	const { data: myDepartments = [] } = useMyDepartments();
+	const isMultiDepartment = myDepartments.length > 1;
 
 	// ==========================================
 	// handlers
@@ -53,13 +60,23 @@ export default function HeadUsers() {
 		setPage(1);
 	}
 
-	function handleClearFilters() {
-		setSearch('');
-		setIsActive(undefined);
+	function handleDepartmentFilter(departmentId?: string) {
+		setSelectedDepartmentId(
+			selectedDepartmentId === departmentId ? undefined : departmentId,
+		);
 		setPage(1);
 	}
 
-	const hasActiveFilters = Boolean(search || isActive !== undefined);
+	function handleClearFilters() {
+		setSearch('');
+		setIsActive(undefined);
+		setSelectedDepartmentId(undefined);
+		setPage(1);
+	}
+
+	const hasActiveFilters = Boolean(
+		search || isActive !== undefined || selectedDepartmentId !== undefined,
+	);
 	// ==========================================
 	// fetch
 	// ==========================================
@@ -71,6 +88,7 @@ export default function HeadUsers() {
 	} = useListUsers({
 		page,
 		search: debouncedSearch || undefined,
+		departmentId: selectedDepartmentId,
 		isActive,
 	});
 
@@ -81,7 +99,7 @@ export default function HeadUsers() {
 		data: stats,
 		isLoading: isStatsLoading,
 		refetch: refetchStats,
-	} = useUsersStats<ApiHeadUsersStats>();
+	} = useUsersStats<ApiHeadUsersStats>(selectedDepartmentId);
 
 	const handleRefresh = async () => {
 		await Promise.all([refetchUsers(), refetchStats()]);
@@ -113,7 +131,9 @@ export default function HeadUsers() {
 							style={sharedStyles.subtitle}
 							muted
 						>
-							Administra los usuarios de tu departamento.
+							{isMultiDepartment
+								? 'Administra los usuarios de tus áreas asignadas.'
+								: 'Administra los usuarios de tu departamento.'}
 						</StyledText>
 					</View>
 
@@ -166,6 +186,32 @@ export default function HeadUsers() {
 
 					{/* Filter Section */}
 					<View style={sharedStyles.filterSection}>
+						{isMultiDepartment && (
+							<FilterChipRow label="Área:">
+								<FilterChip
+									label={`Todas (${myDepartments.length})`}
+									isSelected={
+										selectedDepartmentId === undefined
+									}
+									onPress={() =>
+										setSelectedDepartmentId(undefined)
+									}
+								/>
+								{myDepartments.map((dept) => (
+									<FilterChip
+										key={dept.id}
+										label={dept.name}
+										isSelected={
+											selectedDepartmentId === dept.id
+										}
+										onPress={() =>
+											handleDepartmentFilter(dept.id)
+										}
+									/>
+								))}
+							</FilterChipRow>
+						)}
+
 						<FilterChipRow label="Estado:">
 							{(
 								Object.keys(USER_STATUS_CONFIG) as (

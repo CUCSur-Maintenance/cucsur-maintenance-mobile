@@ -23,6 +23,7 @@ export interface UserListParams {
 	page?: number;
 	search?: string;
 	role?: Role;
+	departmentId?: string;
 	isActive?: boolean;
 	specialty?: TechnicianSpecialty;
 	specianty?: TechnicianSpecialty;

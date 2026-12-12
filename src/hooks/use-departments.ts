@@ -12,6 +12,7 @@ export const departmentKeys = {
 	lists: () => [...departmentKeys.all, 'list'] as const,
 	list: (params: DepartmentListParams) =>
 		[...departmentKeys.lists(), params] as const,
+	my: () => [...departmentKeys.all, 'my'] as const,
 	view: (id: string) => [...departmentKeys.all, 'view', id] as const,
 };
 
@@ -33,6 +34,20 @@ export function useListDepartments(params: DepartmentListParams = {}) {
 		},
 		meta: {
 			errorMessage: 'No se pudo cargar la lista de departamentos.',
+		},
+	});
+}
+
+export function useMyDepartments(enabled = true) {
+	return useQuery({
+		queryKey: departmentKeys.my(),
+		queryFn: async () => {
+			const { data } = await api.get<ApiDepartment[]>('/departments/my');
+			return data;
+		},
+		enabled,
+		meta: {
+			errorMessage: 'No se pudieron cargar tus áreas asignadas.',
 		},
 	});
 }
@@ -70,6 +85,9 @@ export function useUpdateDepartment(id: string) {
 			});
 			queryClient.invalidateQueries({
 				queryKey: departmentKeys.lists(),
+			});
+			queryClient.invalidateQueries({
+				queryKey: departmentKeys.my(),
 			});
 		},
 		meta: {

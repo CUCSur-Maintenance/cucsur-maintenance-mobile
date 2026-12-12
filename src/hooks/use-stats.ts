@@ -27,11 +27,15 @@ export const useDepartmentsStats = () => {
 // ==========================================
 // get users stats
 // ==========================================
-export const useUsersStats = <T extends ApiUsersStats = ApiUsersStats>() => {
+export const useUsersStats = <T extends ApiUsersStats = ApiUsersStats>(
+	departmentId?: string,
+) => {
 	return useQuery<T>({
-		queryKey: ['users-stats'],
+		queryKey: ['users-stats', departmentId ?? null],
 		queryFn: async () => {
-			const response: { data: T } = await api.get<T>('/users/stats');
+			const response: { data: T } = await api.get<T>('/users/stats', {
+				params: departmentId ? { departmentId } : undefined,
+			});
 			return response.data;
 		},
 		meta: {
@@ -46,12 +50,17 @@ export const useUsersStats = <T extends ApiUsersStats = ApiUsersStats>() => {
 // ==========================================
 export const useFaultsStats = <
 	T extends ApiReportsStats = ApiReportsStats,
->() => {
+>(
+	departmentId?: string,
+) => {
 	return useQuery<T>({
-		queryKey: ['faults-stats'],
+		queryKey: ['faults-stats', departmentId ?? null],
 		queryFn: async () => {
 			const response: { data: T } = await api.get<T>(
 				'/reports/faults/stats',
+				{
+					params: departmentId ? { departmentId } : undefined,
+				},
 			);
 			return response.data;
 		},
@@ -67,12 +76,17 @@ export const useFaultsStats = <
 // ==========================================
 export const useServicesStats = <
 	T extends ApiReportsStats = ApiReportsStats,
->() => {
+>(
+	departmentId?: string,
+) => {
 	return useQuery<T>({
-		queryKey: ['services-stats'],
+		queryKey: ['services-stats', departmentId ?? null],
 		queryFn: async () => {
 			const response: { data: T } = await api.get<T>(
-				'/reports/faults/stats',
+				'/reports/services/stats',
+				{
+					params: departmentId ? { departmentId } : undefined,
+				},
 			);
 			return response.data;
 		},

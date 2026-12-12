@@ -101,6 +101,7 @@ interface ReportsListParams {
 	sede?: Campus;
 	priority?: Priority;
 	impact?: ImpactLevel;
+	departmentId?: string;
 	startDate?: string;
 	endDate?: string;
 }

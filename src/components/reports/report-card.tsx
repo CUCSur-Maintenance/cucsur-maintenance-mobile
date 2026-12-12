@@ -27,6 +27,7 @@ interface ReportCardProps {
 	subject: string;
 	sede: Campus;
 	location: string;
+	departmentName?: string;
 	category?: ReportCategory;
 	impact: ImpactLevel;
 	createdAt: string;
@@ -40,6 +41,7 @@ export default function ReportCard({
 	type,
 	sede,
 	location,
+	departmentName,
 	category,
 	impact,
 	createdAt,
@@ -72,6 +74,14 @@ export default function ReportCard({
 						{subject}
 					</StyledText>
 					<View style={styles.locationContainer}>
+						{departmentName ? (
+							<>
+								<StyledText variant="caption" muted truncate>
+									{departmentName}
+								</StyledText>
+								<View style={styles.dot}></View>
+							</>
+						) : null}
 						<StyledText variant="caption" muted truncate>
 							{CAMPUS_LABELS[sede] ?? sede}
 						</StyledText>

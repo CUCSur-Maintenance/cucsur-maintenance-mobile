@@ -177,6 +177,25 @@ export function UserDetails({ user }: UserDetailsProps) {
 							{user.department?.name || 'Sin Departamento'}
 						</StyledText>
 					</View>
+					{/* headed departments */}
+					{user.headedDepartments &&
+						user.headedDepartments.length > 0 && (
+							<View style={styles.additionalInfoItem}>
+								<Ionicons
+									name="shield-checkmark-outline"
+									size={24}
+								/>
+								<StyledText
+									variant="label"
+									style={{ flex: 1 }}
+								>
+									Coordina:{' '}
+									{user.headedDepartments
+										.map((d) => d.name)
+										.join(', ')}
+								</StyledText>
+							</View>
+						)}
 					{/* join date */}
 					<View style={styles.additionalInfoItem}>
 						<Ionicons name="calendar-outline" size={24} />

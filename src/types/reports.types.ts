@@ -23,6 +23,7 @@ export type ApiCreateReportRequest = {
 	description: string;
 	evidenceUrls?: string[];
 	impact?: ImpactLevel;
+	departmentId?: string;
 };
 
 export type ApiCreateReportResponse = {

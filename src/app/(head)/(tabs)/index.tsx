@@ -1,6 +1,10 @@
 import Avatar from '@/components/common/avatar';
 import { EmptyState } from '@/components/common/empty-state';
-import { FilterChip, FilterChipGroup } from '@/components/common/filter-chip';
+import {
+	FilterChip,
+	FilterChipGroup,
+	FilterChipRow,
+} from '@/components/common/filter-chip';
 import {
 	FilterDrawerBar,
 	type ActiveFilterItem,
@@ -16,8 +20,9 @@ import ReportCard, {
 } from '@/components/reports/report-card';
 import KeyboardAvoidingView from '@/components/ui/keyboard-avoiding-view';
 import type { ThemeColors } from '@/constants/theme';
+import { useMyDepartments } from '@/hooks/use-departments';
 import { useListReports } from '@/hooks/use-reports';
-import { useFaultsStats } from '@/hooks/use-stats';
+import { useFaultsStats, useServicesStats } from '@/hooks/use-stats';
 import { spacing, useStyles } from '@/hooks/use-theme';
 import { useAuthStore } from '@/stores/use-auth-store';
 import { createScreenStyles, createSharedStyles } from '@/styles/common';
@@ -69,6 +74,12 @@ export default function HeadHome() {
 	const [selectedImpact, setSelectedImpact] = useState<
 		ImpactLevel | undefined
 	>(undefined);
+	const [selectedDepartmentId, setSelectedDepartmentId] = useState<
+		string | undefined
+	>(undefined);
+
+	const { data: myDepartments = [] } = useMyDepartments();
+	const isMultiDepartment = myDepartments.length > 1;
 
 	// ==========================================
 	// handlers
@@ -103,18 +114,34 @@ export default function HeadHome() {
 		setPage(1);
 	}
 
+	function handleDepartmentFilter(departmentId?: string) {
+		setSelectedDepartmentId(
+			selectedDepartmentId === departmentId ? undefined : departmentId,
+		);
+		setPage(1);
+	}
+
 	function handleClearFilters() {
 		setSearch('');
 		setSelectedStatus(undefined);
 		setSelectedCategory(undefined);
 		setSelectedImpact(undefined);
+		setSelectedDepartmentId(undefined);
 		setPage(1);
 	}
 
 	const selectedCategoryConfig = getCategoryConfig(selectedCategory);
+	const selectedDepartment = myDepartments.find(
+		(d) => d.id === selectedDepartmentId,
+	);
 
 	const activeFilters: ActiveFilterItem[] = (
 		[
+			selectedDepartment && {
+				key: 'department',
+				label: selectedDepartment.name,
+				onRemove: () => handleDepartmentFilter(selectedDepartment.id),
+			},
 			selectedStatus !== undefined && {
 				key: 'status',
 				label: STATUS_CONFIG[selectedStatus].label,
@@ -154,6 +181,7 @@ export default function HeadHome() {
 		page,
 		search: search || undefined,
 		type: selectedReportType,
+		departmentId: selectedDepartmentId,
 		status: selectedStatus,
 		category: selectedCategory,
 		impact: selectedImpact,
@@ -162,11 +190,19 @@ export default function HeadHome() {
 	const reports = data?.data ?? [];
 	const meta = data?.meta;
 
-	const {
-		data: stats,
-		isLoading: isStatsLoading,
-		refetch: refetchStats,
-	} = useFaultsStats<ApiHeadReportsStats>();
+	const faultsStatsQuery = useFaultsStats<ApiHeadReportsStats>(
+		selectedDepartmentId,
+	);
+	const servicesStatsQuery = useServicesStats<ApiHeadReportsStats>(
+		selectedDepartmentId,
+	);
+	const activeStatsQuery =
+		selectedReportType === ReportType.SERVICE_REQUEST
+			? servicesStatsQuery
+			: faultsStatsQuery;
+	const stats = activeStatsQuery.data;
+	const isStatsLoading = activeStatsQuery.isLoading;
+	const refetchStats = activeStatsQuery.refetch;
 
 	const handleRefresh = async () => {
 		await Promise.all([refetchReports(), refetchStats()]);
@@ -205,6 +241,38 @@ export default function HeadHome() {
 							Aquí esta tu resumen.
 						</StyledText>
 					</View>
+
+					{/* Department scope chips (multi-department heads) */}
+					{isMultiDepartment && (
+						<View style={sharedStyles.filterSection}>
+							<FilterChipRow label="Área:">
+								<FilterChip
+									label={`Todas (${myDepartments.length})`}
+									isSelected={
+										selectedDepartmentId === undefined
+									}
+									onPress={() => setSelectedDepartmentId(undefined)}
+								/>
+								{myDepartments.map((dept) => (
+									<FilterChip
+										key={dept.id}
+										label={
+											(dept._count?.pendingReports ?? 0) >
+											0
+												? `${dept.name} (${dept._count?.pendingReports})`
+												: dept.name
+										}
+										isSelected={
+											selectedDepartmentId === dept.id
+										}
+										onPress={() =>
+											handleDepartmentFilter(dept.id)
+										}
+									/>
+								))}
+							</FilterChipRow>
+						</View>
+					)}
 
 					{/* Stats */}
 					<View style={styles.statsGrid}>
@@ -400,6 +468,11 @@ export default function HeadHome() {
 									category={report.category}
 									impact={report.impact}
 									location={report.location}
+									departmentName={
+										isMultiDepartment
+											? report.department?.name
+											: undefined
+									}
 									subject={report.subject}
 									createdAt={report.createdAt}
 									sede={report.sede}

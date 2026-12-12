@@ -20,10 +20,12 @@ import {
 	spacing,
 	ThemeColors,
 } from '@/constants/theme';
+import { useMyDepartments } from '@/hooks/use-departments';
 import { useEvidenceImages } from '@/hooks/use-evidence-images';
 import { useHaptics } from '@/hooks/use-haptics';
 import { useCreateReport } from '@/hooks/use-reports';
 import { useStyles, useThemeColors } from '@/hooks/use-theme';
+import { useAuthStore } from '@/stores/use-auth-store';
 import {
 	CreateReportFormValues,
 	CreateReportSchema,
@@ -35,6 +37,7 @@ import {
 	ImpactLevel,
 	ReportCategory,
 	ReportType,
+	Role,
 	ServiceCategory,
 } from '@/types/domain.types';
 import type { ApiCreateReportRequest } from '@/types/reports.types';
@@ -89,6 +92,16 @@ const isOtherSubject = (sub: string, isFault: boolean) =>
 
 export default function NewReportForm({ reportType }: NewReportFormProps) {
 	const router = useRouter();
+	const user = useAuthStore((state) => state.user);
+	const { data: myDepartments = [] } = useMyDepartments(
+		user?.role === Role.DEPARTMENT_HEAD,
+	);
+	const isMultiDepartmentHead =
+		user?.role === Role.DEPARTMENT_HEAD && myDepartments.length > 1;
+	const departmentOptions = useMemo(
+		() => myDepartments.map((d) => ({ label: d.name, value: d.id })),
+		[myDepartments],
+	);
 	const createReportMutation = useCreateReport();
 	const haptics = useHaptics();
 	const insets = useSafeAreaInsets();
@@ -122,8 +135,35 @@ export default function NewReportForm({ reportType }: NewReportFormProps) {
 			description: '',
 			evidenceUrls: [],
 			impact: ImpactLevel.LOW,
+			departmentId: undefined,
 		},
 	});
+
+	const watchedDepartmentId = useWatch({ control, name: 'departmentId' });
+
+	useEffect(() => {
+		if (!isMultiDepartmentHead || myDepartments.length === 0) return;
+		if (
+			watchedDepartmentId &&
+			myDepartments.some((d) => d.id === watchedDepartmentId)
+		) {
+			return;
+		}
+		const memberDeptId = user?.department?.id;
+		const fallbackId =
+			memberDeptId && myDepartments.some((d) => d.id === memberDeptId)
+				? memberDeptId
+				: myDepartments[0]?.id;
+		if (fallbackId) {
+			setValue('departmentId', fallbackId);
+		}
+	}, [
+		isMultiDepartmentHead,
+		myDepartments,
+		user?.department?.id,
+		watchedDepartmentId,
+		setValue,
+	]);
 
 	useEffect(() => {
 		async function loadSavedSede() {
@@ -162,6 +202,9 @@ export default function NewReportForm({ reportType }: NewReportFormProps) {
 
 	const selectedCampus =
 		campusOptions.find((opt) => opt.value === watchedSede) || null;
+	const selectedDepartmentOption =
+		departmentOptions.find((opt) => opt.value === watchedDepartmentId) ||
+		null;
 
 	const {
 		evidenceImages,
@@ -205,6 +248,9 @@ export default function NewReportForm({ reportType }: NewReportFormProps) {
 					location: values.location,
 					description: values.description ?? '',
 					impact: values.impact,
+					...(values.departmentId
+						? { departmentId: values.departmentId }
+						: {}),
 				}
 			: {
 					type: ReportType.SERVICE_REQUEST,
@@ -213,6 +259,9 @@ export default function NewReportForm({ reportType }: NewReportFormProps) {
 					sede: values.sede,
 					location: values.location,
 					description: values.description ?? '',
+					...(values.departmentId
+						? { departmentId: values.departmentId }
+						: {}),
 				};
 
 		createReportMutation.mutate(
@@ -545,6 +594,26 @@ export default function NewReportForm({ reportType }: NewReportFormProps) {
 				<View
 					style={[sharedStyles.card, styles.card, styles.whereCard]}
 				>
+					{isMultiDepartmentHead && (
+						<Controller
+							control={control}
+							name="departmentId"
+							render={({ field: { onChange }, fieldState: { error } }) => (
+								<Select
+									label="Área"
+									required
+									placeholder="Selecciona un área..."
+									value={selectedDepartmentOption}
+									options={departmentOptions}
+									onChange={(opt) =>
+										onChange(opt ? opt.value : undefined)
+									}
+									error={error?.message}
+								/>
+							)}
+						/>
+					)}
+
 					<Controller
 						control={control}
 						name="sede"
